@@ -17,13 +17,19 @@
 
 import { create } from 'zustand'
 import { login as apiLogin, logout as apiLogout, logoutEverywhere, me as apiMe, tokens } from '../lib/api.js'
-import { ROLES, ROLE_ACTIONS, ACTIONS } from '../lib/roles.js'
+import { ROLES, ROLE_ACTIONS, ACTIONS, applyServerModules } from '../lib/roles.js'
 import { usersApi } from '../lib/usersApi.js'
 import { useStore } from './useStore.js'
 
 /** The person's own language wins over this browser's, once we know who they are. */
 const applyLanguage = (user) => {
   if (user?.language && !user.offline) useStore.getState().setLang(user.language)
+}
+
+/** Take on what the server says this person may open (the CEO can change it), before anything renders. */
+const adopt = (user) => {
+  if (user && !user.offline) applyServerModules(user.role, user.modules)
+  return user
 }
 
 // The demo accounts, one per role. Used by the Topbar switcher, which now signs in as the
@@ -125,7 +131,7 @@ export const useAuth = create((set, get) => ({
       return null
     }
     try {
-      const user = await apiMe()
+      const user = adopt(await apiMe())
       applyLanguage(user)
       set({ status: 'authenticated', user, error: null })
       return user
@@ -142,7 +148,7 @@ export const useAuth = create((set, get) => ({
     set({ error: null })
     try {
       await apiLogin(email, password)
-      const user = await apiMe()
+      const user = adopt(await apiMe())
       applyLanguage(user)
       set({ status: 'authenticated', user })
       return user
@@ -184,9 +190,23 @@ export const useAuth = create((set, get) => ({
   changePassword: async (current, next) => {
     const pair = await usersApi.changePassword(current, next)
     tokens.set({ accessToken: pair.accessToken, refreshToken: pair.refreshToken })
-    const user = await apiMe()
+    const user = adopt(await apiMe())
     set({ user })
     return user
+  },
+
+  /** Ask the server again what this person may open, so a change the CEO just made reaches an open
+   *  tab without a sign-in. Best effort: a failure keeps what is on screen (the API enforces anyway). */
+  refreshAccess: async () => {
+    const current = get().user
+    if (!current || current.offline) return
+    try {
+      const fresh = adopt(await apiMe())
+      const same = fresh.role === current.role
+        && JSON.stringify(fresh.modules) === JSON.stringify(current.modules)
+        && JSON.stringify(fresh.actions) === JSON.stringify(current.actions)
+      if (!same) set({ user: fresh })
+    } catch { /* offline for a moment, or signed out elsewhere: the next request says so */ }
   },
 
   /** Keep the chosen language for this person (best effort: the choice already works without it). */

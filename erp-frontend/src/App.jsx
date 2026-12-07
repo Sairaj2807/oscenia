@@ -42,10 +42,12 @@ import WalkInPage from './pages/public/WalkInPage'
 import ResetPassword from './pages/public/ResetPassword'
 import SurveyPage from './pages/public/SurveyPage'
 import Users from './pages/Users'
+import Permissions from './pages/Permissions'
 
 // Home is the dashboard — unless the role has no dashboard (a team member), who lands in chat.
 function Home() {
   const role = useStore((s) => s.role)
+  useAuth((s) => s.user?.modules)
   return canSee(role, 'dashboard') ? <Dashboard /> : <Navigate to="/chat" replace />
 }
 
@@ -56,6 +58,7 @@ function Home() {
 function Guard({ module, children }) {
   // The role as the server reported it; the business store only mirrors it a render later.
   const role = useAuth((s) => s.user?.role) ?? useStore.getState().role
+  useAuth((s) => s.user?.modules) // re-check when the CEO changes this role's screens
   if (canSee(role, module)) return children
   return (
     <div className="mx-auto max-w-md py-24 text-center">
@@ -106,6 +109,7 @@ export default function App() {
         {/* The survey is reached from Crew & Incentives. */}
         <Route path="survey" element={g('payroll', <Survey />)} />
         <Route path="users" element={g('users', <Users />)} />
+        <Route path="permissions" element={g('permissions', <Permissions />)} />
         <Route path="crm" element={g('crm', <CRM />)} />
         <Route path="crm/:id" element={g('crm', <ClientDetail />)} />
         <Route path="google-calendar" element={g('gcal', <GoogleCalendar />)} />

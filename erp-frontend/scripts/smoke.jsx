@@ -29,7 +29,7 @@ const ROUTES = [
   '/', '/quotations', '/projects', '/projects/EVT-2026-GALA-01',
   '/finance', '/cash', '/receivables', '/payables', '/pnl', '/accounting', '/accounts',
   '/fixed-assets', '/budgeting',
-  '/users', '/reset-password', '/rate/EVT-2026-001', '/simulator', '/cron', '/survey', '/crm', '/crm/CL-01', '/vendors',
+  '/users', '/permissions', '/reset-password', '/rate/EVT-2026-001', '/simulator', '/cron', '/survey', '/crm', '/crm/CL-01', '/vendors',
   '/vendors/V-01', '/vendors/V-05', '/vendors?view=pipeline', '/vendors?view=po', '/purchase-orders', '/purchase-orders?view=pipeline', '/procurement', '/warehouse',
   '/payroll', '/sales',
   '/workspace', '/workspace/EVT-2026-GALA-01', '/workspace/EVT-2026-GALA-01?task=T-102',

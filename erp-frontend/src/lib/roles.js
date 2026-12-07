@@ -91,6 +91,16 @@ export function canSee(roleId, moduleKey) {
   return (allowed || []).includes(moduleKey)
 }
 
+// The CEO can change which screens a role opens (Permissions page), so the table above is only the
+// shipped default. `/auth/me` returns the screens the server enforces for the signed-in person; this
+// adopts them for that person's role so `canSee` (the sidebar, the route guards) matches the API.
+// The CEO's own 'all' is never replaced, and an offline demo session keeps the shipped table.
+export function applyServerModules(roleId, modules) {
+  if (!roleId || roleId === 'ceo' || !Array.isArray(modules)) return
+  if (ROLE_MODULES[roleId] === 'all') return
+  ROLE_MODULES[roleId] = [...modules]
+}
+
 // ---------------------------------------------------------------------------
 // Action permissions
 // ---------------------------------------------------------------------------

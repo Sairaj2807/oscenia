@@ -45,6 +45,26 @@ export default function AuthGate({ children }) {
     if (user?.role) useStore.setState({ role: user.role })
   }, [user?.role])
 
+  // When the CEO changes what a role may open, an already-open tab should follow without a new
+  // sign-in: ask the server again whenever the tab comes back into view (at most every 30 seconds).
+  const refreshAccess = useAuth((s) => s.refreshAccess)
+  const signedIn = Boolean(user && !user.offline)
+  useEffect(() => {
+    if (!signedIn) return undefined
+    let last = Date.now()
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 30000) return
+      last = Date.now()
+      refreshAccess()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+    }
+  }, [signedIn, refreshAccess])
+
   useEffect(() => {
     // Hydration is gated on being signed in: every collection endpoint requires a bearer
     // token, so loading before authentication would be five guaranteed 401s. An offline demo

@@ -4,9 +4,10 @@ import {
   ChevronDown, LayoutDashboard, KanbanSquare, Wallet, PieChart, Users, Truck,
   ClipboardCheck, Warehouse as WarehouseIcon, BadgeDollarSign, Trophy, X,
   BookOpen, Gauge, Wallet2, Clock, FileSignature, Banknote, Receipt, ClipboardList,
-  Network, Boxes, Wallet as WalletIcon, ListChecks, MessagesSquare, PartyPopper, CalendarDays, Palette, UserCog,
+  Network, Boxes, Wallet as WalletIcon, ListChecks, MessagesSquare, PartyPopper, CalendarDays, Palette, UserCog, ShieldCheck,
 } from 'lucide-react'
 import { useStore } from '../store/useStore'
+import { useAuth } from '../store/useAuth'
 import { canSee } from '../lib/roles'
 import { useT } from '../i18n'
 
@@ -39,6 +40,7 @@ const NAV = [
   { key: 'sales', to: '/sales', label: 'Sales Report', icon: Trophy },
   // CEO only (the module list gives every other role no `users`).
   { key: 'users', to: '/users', label: 'Users', icon: UserCog },
+  { key: 'permissions', to: '/permissions', label: 'Role permissions', icon: ShieldCheck },
 ]
 
 // Which groups (a parent and its sub-pages) the viewer has folded or unfolded, kept per
@@ -56,6 +58,8 @@ const onPage = (n, pathname) => (n.end ? pathname === n.to : pathname === n.to |
 
 export default function Sidebar({ open, onClose }) {
   const role = useStore((s) => s.role)
+  // Re-render when the server reports different screens for this person (the CEO edited them).
+  useAuth((s) => s.user?.modules)
   const t = useT()
   const { pathname } = useLocation()
   // { [groupKey]: true (open) | false (closed) } — only groups the viewer has toggled. Read
