@@ -16,6 +16,7 @@ import app.domain.ap.models  # noqa: E402
 import app.domain.ar.models  # noqa: E402
 import app.domain.assets.models  # noqa: E402
 import app.domain.audit.models  # noqa: E402
+import app.domain.auth.permissions  # noqa: E402  (role_module_access)
 import app.domain.cash.models  # noqa: E402
 import app.domain.chat.models  # noqa: E402
 import app.domain.crm.models  # noqa: E402

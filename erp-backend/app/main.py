@@ -17,13 +17,15 @@ from app.core.clock import ClockDep
 from app.core.config import get_settings
 from app.core.errors import install_error_handlers
 from app.core.logging import configure_logging, install_request_id
-from app.db.session import SessionDep, dispose_engine
+from app.db.session import SessionDep, dispose_engine, get_sessionmaker
 from app.domain.accounts.router import router as accounts_router
 from app.domain.ap.router import router as ap_router
 from app.domain.ar.router import router as ar_router
 from app.domain.assets.router import router as assets_router
 from app.domain.auth.admin_router import public_router as password_reset_router
 from app.domain.auth.admin_router import users_router
+from app.domain.auth.permissions import load_into_memory
+from app.domain.auth.permissions import router as permissions_router
 from app.domain.auth.router import router as auth_router
 from app.domain.cash.router import router as cash_router
 from app.domain.chat.hub import get_hub
@@ -79,6 +81,12 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         scheduler.start()
         log.info("scheduler started with %d jobs", len(scheduler.get_jobs()))
 
+    # Apply the screens the CEO has customised before the first request is served. If the table
+    # cannot be read the API does not start: serving with the shipped screens would quietly give a
+    # role back access the CEO had taken away.
+    async with get_sessionmaker()() as session:
+        await load_into_memory(session)
+
     try:
         yield
     finally:
@@ -129,6 +137,7 @@ def create_app() -> FastAPI:
     guarded = [Depends(enforce_access)]
     app.include_router(auth_router, prefix=prefix)
     app.include_router(users_router, prefix=prefix)
+    app.include_router(permissions_router, prefix=prefix)
     app.include_router(password_reset_router, prefix=prefix)
     app.include_router(accounts_router, prefix=prefix, dependencies=guarded)
     app.include_router(ap_router, prefix=prefix, dependencies=guarded)
