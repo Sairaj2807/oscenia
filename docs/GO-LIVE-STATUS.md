@@ -64,6 +64,20 @@ limits (700 MB cap, lowest kill priority), swap, paths and rollback.
 4. A relative API base (`/api/v1`) threw "Invalid URL" in the browser; the Node tests could not see it.
 5. The e2e scripts and one backend test pointed at the old `erp-prototype/` folder; fixed.
 
+## Role permissions (7 Dec 2026)
+
+The CEO can choose which screens each role may open: **Role permissions** in the ERP sidebar (CEO only).
+Saved rows live in `role_module_access` (migration `v9e3a5c7d829`); a role with no row uses the shipped
+set in `erp-backend/app/core/rbac.py`. The API loads the rows at start-up and after each save, one worker
+(a second worker would have to reload from the table per request), and **refuses to start** if they cannot
+be read. Every save or reset is in the audit log (`role_modules.update` / `role_modules.reset`). Approvals and
+other button-level permissions (`ROLE_ACTIONS`) are **not** editable yet; that is the next step.
+
+Shipped by hand on 7 Dec 2026 during trading hours, on the owner's explicit instruction: database backup
+`/srv/oscenia/backups/pre-role-permissions-*.sql.gz`, backend swapped (previous code in
+`/srv/oscenia/erp-backend.prev`), ERP release `20261207-123635` (website copied unchanged from
+`20261017-172415`, which is also the one-line rollback target). `fyers_v2` was not touched.
+
 ## How it was verified
 
 | Check | Result |
