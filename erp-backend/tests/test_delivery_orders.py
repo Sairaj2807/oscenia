@@ -138,8 +138,8 @@ async def test_kit_cannot_be_sent_to_a_cancelled_project(client: AsyncClient, ap
     assert r.status_code == 409 and "cancelled" in r.text
 
 
-@pytest.mark.parametrize("role", [Role.FINANCE, Role.PM, Role.SALES])
-async def test_only_the_warehouse_and_the_ceo_may_draft_or_progress_an_order(
+@pytest.mark.parametrize("role", [Role.EXPERIENCE, Role.PM, Role.SALES])
+async def test_only_operations_and_the_ceo_may_draft_or_progress_an_order(
     client: AsyncClient, client_for, api: str, role: Role
 ) -> None:
     project = await _confirmed(client, api)
@@ -155,9 +155,9 @@ async def test_only_the_warehouse_and_the_ceo_may_draft_or_progress_an_order(
     assert (await other.get(f"{api}/delivery-orders")).status_code == 200, "anyone may read them"
 
 
-async def test_the_warehouse_can_do_it(client: AsyncClient, client_for, api: str) -> None:
+async def test_operations_can_do_it(client: AsyncClient, client_for, api: str) -> None:
     project = await _confirmed(client, api)
-    warehouse = await client_for(Role.EXPERIENCE)
+    warehouse = await client_for(Role.FINANCE)
     r = await warehouse.post(
         f"{api}/delivery-orders",
         json={"project_id": project["id"], "lines": [{"item": "Truss", "qty": "3"}]},

@@ -323,14 +323,15 @@ async def test_sales_work_on_events_but_cannot_publish_or_design(client_for: Any
         assert set(r.json()["permitted"]) == {
             ROLE_META[Role.CEO]["label"],
             ROLE_META[Role.PM]["label"],
+            ROLE_META[Role.EXPERIENCE]["label"],
         }
     assert (await sales.get(f"{url}/client-link")).status_code == 403
     assert (await sales.post(f"{api}/invitation-templates", json={})).status_code == 403
     assert (await sales.get(f"{api}/invitation-templates")).status_code == 200
 
 
-async def test_finance_and_warehouse_do_not_see_events(client_for: Any, api: str) -> None:
-    for role in (Role.FINANCE, Role.EXPERIENCE):
+async def test_finance_does_not_see_events(client_for: Any, api: str) -> None:
+    for role in (Role.FINANCE,):
         http = await client_for(role)
         assert (await http.get(f"{api}/events")).status_code == 403
         assert (

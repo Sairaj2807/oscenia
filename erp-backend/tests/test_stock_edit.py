@@ -256,7 +256,7 @@ async def test_an_unknown_item_is_a_404(client: AsyncClient, api: str) -> None:
 # --- who may ---------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", [Role.SALES, Role.FINANCE])
+@pytest.mark.parametrize("role", [Role.SALES, Role.EXPERIENCE])
 async def test_only_roles_that_manage_stock_may_edit_archive_or_delete(
     client: AsyncClient, client_for, api: str, role: Role
 ) -> None:
@@ -274,7 +274,7 @@ async def test_only_roles_that_manage_stock_may_edit_archive_or_delete(
 
 async def test_the_warehouse_may(client: AsyncClient, client_for, api: str) -> None:
     item = await _item(client, api)
-    warehouse = await client_for(Role.EXPERIENCE)
+    warehouse = await client_for(Role.FINANCE)
     assert (
         await warehouse.patch(f"{api}/inventory/{item['id']}", json={"item": "Renamed"})
     ).status_code == 200

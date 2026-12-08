@@ -242,7 +242,7 @@ async def test_each_role_sees_only_what_it_may_open(
         Role.PM: {"Invitation to review", "New RSVP"},
         Role.SALES: {"New RSVP", "Birthday"},  # may run events, but publishing is not theirs
         Role.FINANCE: {"Birthday"},
-        Role.EXPERIENCE: set(),
+        Role.EXPERIENCE: {"Invitation to review", "New RSVP"},  # designs and publishes invitations
     }
     for role, kinds_seen in expected.items():
         http = await client_for(role)

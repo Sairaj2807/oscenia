@@ -441,13 +441,10 @@ async def test_search_only_returns_kinds_the_role_may_open(
         assert _ids(await _search(team, api, query), kind) == [], f"team found {kind}"
         assert (await _search(team, api, query))["total"] == 0
 
-    warehouse = await client_for(Role.EXPERIENCE)
-    assert "IT-90" in _ids(await _search(warehouse, api, "Line array"), "inventory")
-    assert "PR-901" in _ids(await _search(warehouse, api, "Crew Meals"), "procurement")
-    for kind, query in (
-        ("purchase_order", "PO-9001"), ("crew", "Rizky"), ("fixed_asset", "Projector rig"),
-    ):  # fmt: skip
-        assert _ids(await _search(warehouse, api, query), kind) == [], f"warehouse found {kind}"
+    # Experience Design sees events and templates only: none of the record kinds probed here.
+    designer = await client_for(Role.EXPERIENCE)
+    for kind, query in probes:
+        assert _ids(await _search(designer, api, query), kind) == [], f"designer found {kind}"
 
     ceo = await client_for(Role.CEO)
     body = await _search(ceo, api, "Rizky")
