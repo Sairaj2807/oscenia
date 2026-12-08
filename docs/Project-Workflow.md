@@ -31,7 +31,7 @@ Every record in the ERP hangs off one number, the **Project ID** (for example `E
 | **Project Manager** | Runs the project day to day: tasks, team, stages, invitations; raises purchase orders and cash advances **but cannot approve or pay them** |
 | **Experience Design & Editing** | Designs the event pages, invitation templates and publishes invitations; reads the projects they work on, with no money screens |
 | *(Warehouse duties)* | Checks equipment and consumables out and back in, progresses delivery orders, files expenses and advance requests |
-| **Team member** | Works the tasks assigned to them and chats. No finance access |
+| **Team Member** | Works the tasks assigned to them and chats. No finance access |
 
 Which **screens** each role can open is shown on the *Role permissions* page (CEO only). Who may **approve or pay** inside a screen is fixed (section 12).
 
@@ -41,21 +41,21 @@ Which **screens** each role can open is shown on the *Role permissions* page (CE
 
 These are set up once and reused by every project.
 
-1. **Client record (CRM & Clients).** Name, contacts, birthday, company anniversary, preferences. The record collects project history and lifetime value over time. A daily job reminds Sales 7 days before a client's birthday or anniversary.
-2. **Vendors (Vendors).** Each vendor moves through a lifecycle: *Prospect, Onboarding, Approved, Active* (and *On hold* or *Blacklisted*). **Only Approved or Active vendors can be given a purchase order.** Onboarding has a checklist (tax number, bank account, contact person, signed MoU, reference check) and only Finance or the CEO approves.
+1. **Client record (CRM & Clients).** Name, contacts, birthday, company anniversary, preferences. The record collects project history and lifetime value over time. A daily job reminds Marketing & Client Relations 7 days before a client's birthday or anniversary.
+2. **Vendors (Vendors).** Each vendor moves through a lifecycle: *Prospect, Onboarding, Approved, Active* (and *On hold* or *Blacklisted*). **Only Approved or Active vendors can be given a purchase order.** Onboarding has a checklist (tax number, bank account, contact person, signed MoU, reference check) and only Operation & Finance or the CEO approves.
 3. **People and divisions.** The CEO creates users (Users page). The Project Manager decides who works on which project (Workspace, *Team & access*).
 4. **Stock and assets (Warehouse).** Consumables (tape, batteries) and fixed assets (sofas, lighting, truss) are recorded with quantities.
-5. **Chart of accounts and tax rates** are already set; Finance maintains them.
+5. **Chart of accounts and tax rates** are already set; Operation & Finance maintains them.
 
 ---
 
 ## 4. Phase 2: Quote
 
-**Screen: Quotations & MoU. Owner: Sales.**
+**Screen: Quotations & MoU. Owner: Marketing & Client Relations.**
 
-1. Sales creates a **quotation** for a client: line items, contract value, margin. Status starts as *Draft*.
+1. Marketing & Client Relations creates a **quotation** for a client: line items, contract value, margin. Status starts as *Draft*.
 2. When it is sent, the status becomes *Sent*. A branded PDF or MoU can be downloaded.
-3. The client accepts (status *Accepted*) or declines (*Declined*). Sales or Finance can cancel or decline a quotation.
+3. The client accepts (status *Accepted*) or declines (*Declined*). Marketing & Client Relations or Operation & Finance can cancel or decline a quotation.
 4. **An accepted quotation is a ready deal that waits for money.** No project exists yet.
 
 *Good practice:* before sending, run the numbers in the **Profit Simulator** (Finance menu) to check margin and break-even.
@@ -64,7 +64,7 @@ These are set up once and reused by every project.
 
 ## 5. Phase 3: Win. The down payment creates the project
 
-**Screen: Finance & Invoicing. Owner: Finance (or CEO).**
+**Screen: Finance & Invoicing. Owner: Operation & Finance (or CEO).**
 
 ### 5.1 Choose how the client pays
 The billing plan splits the contract into **stages**. The system offers presets (for example 50% down payment and 50% final, or 75% and 25%) and also accepts custom stages, each as a percentage or fixed amount, due either relative to signing or relative to the event date (for example the final payment 7 days before the event). Stage amounts must add up to the contract value.
@@ -94,7 +94,7 @@ It is safe to press twice: a quotation can only ever produce one project. A mist
 
 ## 6. Phase 4: Produce. The seven milestones
 
-**Screen: Projects (board and timeline). Owner: Project Manager, with Sales.**
+**Screen: Projects (board and timeline). Owner: Project Manager, with Marketing & Client Relations.**
 
 A project moves left to right through seven stages. Each can be moved with **advance** on the card, or by dragging the card on the board. A project can also be moved back one stage (**revert**) if something was moved by mistake. Every move is recorded with who moved it and when.
 
@@ -128,10 +128,10 @@ A project moves left to right through seven stages. Each can be moved with **adv
 
 ### 6.2 Collecting the rest of the money (money in)
 
-**Screens: Accounts Receivable, Finance & Invoicing. Owner: Finance.**
+**Screens: Accounts Receivable, Finance & Invoicing. Owner: Operation & Finance.**
 
 1. A **Scheduled** invoice is **issued** when its stage is due (for example the final settlement before the event). It then appears in receivables as *Unpaid*.
-2. When the client pays, Finance presses **Receive payment**. The same review pop-up appears (dates, memo, bank account, tax, lines).
+2. When the client pays, Operation & Finance presses **Receive payment**. The same review pop-up appears (dates, memo, bank account, tax, lines).
 3. The invoice becomes *Partially paid* or *Paid*. Receivables ageing shows what is overdue and how long.
 4. Nothing is posted twice: each payment clears the matching invoice.
 
@@ -139,35 +139,35 @@ A project moves left to right through seven stages. Each can be moved with **adv
 
 There are three ways cost enters a project. All carry the Project ID, and all show up in the Project P&L.
 
-**A. Purchase orders to vendors (Vendors > Purchase Orders). Raised by Project Manager, Sales, Finance or CEO. Approved and paid by Finance or CEO.**
+**A. Purchase orders to vendors (Vendors > Purchase Orders). Raised by Project Manager, Marketing & Client Relations, Operation & Finance or CEO. Approved and paid by Operation & Finance or CEO.**
 
 ```
 Draft  ->  Approved  ->  DP Paid  ->  Settled        (or Cancelled)
 ```
 
 1. Pick an **Approved or Active** vendor and the project. The **3-vendor cost comparison** flags the lowest quote.
-2. The order is saved as *Draft*. Finance or the CEO **approves** it.
-3. Finance pays the vendor's **down payment** (the review pop-up appears) and the order becomes *DP Paid*.
+2. The order is saved as *Draft*. Operation & Finance or the CEO **approves** it.
+3. Operation & Finance pays the vendor's **down payment** (the review pop-up appears) and the order becomes *DP Paid*.
 4. As the vendor works, the delivery status moves from *Not started* to *In progress* to *Delivered*. The **PO pipeline** view shows five columns: PO Issued, DP Paid, In Progress, Delivered, Fully Paid.
-5. When the vendor invoices and delivers, Finance **settles** the order, paying the rest. The order becomes *Settled*. Any difference between the order and the final bill is recorded as a variance.
+5. When the vendor invoices and delivers, Operation & Finance **settles** the order, paying the rest. The order becomes *Settled*. Any difference between the order and the final bill is recorded as a variance.
 6. Vendor bills sit in **Accounts Payable** until paid. Paying a bill uses the same review pop-up.
 
-**B. Expense requests and cash advances (Procurement). Raised by Project Manager, Operation & Finance, Marketing & Client Relations and others. Approved by Finance or CEO.**
+**B. Expense requests and cash advances (Procurement). Raised by Project Manager, Operation & Finance, Marketing & Client Relations and others. Approved by Operation & Finance or CEO.**
 
 ```
 Draft  ->  Pending  ->  Approved  ->  Disbursed  ->  Completed        (or Rejected)
 ```
 
 1. The requester chooses the project, amount and category, and attaches proof (a receipt photo).
-2. It is submitted straight to **Pending** for Finance.
-3. Finance **approves** (or rejects). A **cash advance** moves money from the main bank account into the operational petty-cash float when disbursed.
+2. It is submitted straight to **Pending** for Operation & Finance.
+3. Operation & Finance **approves** (or rejects). A **cash advance** moves money from the main bank account into the operational petty-cash float when disbursed.
 4. Spending against the advance is filed as an **expense report**; when completed, it is posted against the petty-cash balance as a journal entry.
 
 **C. Crew and incentives.** Dealt with in Phase 6.
 
 ### 6.4 Budget control
 
-**Screen: Budgeting.** The project has **ceilings** per cost category. The system compares **estimated against realised** cost and shows the live margin. **Going over a ceiling raises a red flag** to the CEO and Project Manager. Finance and Project Managers can open it; the Project Manager watches, Finance acts.
+**Screen: Budgeting.** The project has **ceilings** per cost category. The system compares **estimated against realised** cost and shows the live margin. **Going over a ceiling raises a red flag** to the CEO and Project Manager. Operation & Finance and Project Managers can open it; the Project Manager watches, Operation & Finance acts.
 
 ### 6.5 Equipment and logistics
 
@@ -181,7 +181,7 @@ There are two kinds of stock, handled differently:
 | **Fixed assets** | Sofas, lighting, truss | Stock is **not** reduced. It moves to an *In-Transit* virtual warehouse and stays on the company's books as an asset |
 
 1. A **delivery order** lists what goes to the event. It can be printed as a **digitally signed PDF**, and the system prevents **double-booking** the same item for two events.
-2. Warehouse staff progress the delivery order as items are packed, sent and delivered.
+2. Operation & Finance staff progress the delivery order as items are packed, sent and delivered.
 3. After the event, staff **check in** every returned fixed asset. Items still In-Transit after the event are the ones to chase.
 
 ---
@@ -215,14 +215,14 @@ Run in parallel with the stages above, usually between Client Approval and Execu
 5. The client can change their rating **until the crew bonus has been paid**. After that the rating is locked, because it is what was paid on.
 
 ### 8.2 Crew bonus
-**Screen: Crew & Incentives. Owner: Finance or CEO.**
+**Screen: Crew & Incentives. Owner: Operation & Finance or CEO.**
 
 ```
 bonus per crew member = base rate  x  (rating / 10)
 ```
 
 - A **minimum rating** policy applies: below it, no bonus is paid.
-- Finance reviews the pool and presses disburse. The payment is **posted to the ledger against the project**, so it appears in the project's costs.
+- Operation & Finance reviews the pool and presses disburse. The payment is **posted to the ledger against the project**, so it appears in the project's costs.
 
 ### 8.3 Sales commission
 **Screen: Sales Report.** Compiled automatically from projects that are won. Commission is a percentage of **net contract value**, shown per salesperson with a monthly leaderboard.
@@ -241,7 +241,7 @@ Before marking a project **Finished**, check:
 **Screen: Project P&L.** Revenue, direct costs by category and margin for this project alone, kept apart from the office's monthly overheads. It updates as entries are posted, so it is always current. Compare it with the budget.
 
 ### 8.6 The books
-**Screens: Accounting, Chart of Accounts, Fixed Assets.** Every step above posted a balanced **journal entry**. They flow into the **general ledger**, the **income statement** and the **balance sheet** without extra typing. At month end Finance runs **depreciation** for fixed assets and **closes the period**. A closed month cannot be changed by accident.
+**Screens: Accounting, Chart of Accounts, Fixed Assets.** Every step above posted a balanced **journal entry**. They flow into the **general ledger**, the **income statement** and the **balance sheet** without extra typing. At month end Operation & Finance runs **depreciation** for fixed assets and **closes the period**. A closed month cannot be changed by accident.
 
 ---
 
@@ -249,13 +249,13 @@ Before marking a project **Finished**, check:
 
 | Situation | What to do | What the system does |
 |---|---|---|
-| Down payment confirmed by mistake | Finance uses *undo down payment* | Undoes the down payment and the entries it made |
+| Down payment confirmed by mistake | Operation & Finance uses *undo down payment* | Undoes the down payment and the entries it made |
 | Project moved to the wrong stage | Move or revert it | History keeps who moved it and when |
 | Moved back out of Post-Event Feedback | Move it | The client's rating and unpaid bonus pool are withdrawn |
-| Client cancels | Finance or CEO cancels the project | Cancelled project can no longer be moved |
+| Client cancels | Operation & Finance or CEO cancels the project | Cancelled project can no longer be moved |
 | Invoice or payment date differs from the paper | Use both date fields in the pop-up | Reports use the **date received**; the receipt date is kept on the entry |
 | A cost goes over the budget ceiling | Review it | Red flag sent to the CEO and Project Manager |
-| Vendor not yet approved | Approve the vendor first (Finance or CEO) | A PO cannot be raised against them |
+| Vendor not yet approved | Approve the vendor first (Operation & Finance or CEO) | A PO cannot be raised against them |
 
 ---
 
@@ -282,7 +282,7 @@ Behind the scenes the system does these on its own:
 4. **Consumables leaving the warehouse** reduce stock and charge the cost; **fixed assets** go In-Transit and stay on the books.
 5. **A cost over a budget ceiling** raises a red flag.
 6. **Reaching Post-Event Feedback** switches the client's rating link on (staff still send it), and the rating then drives the crew bonus.
-7. **A daily job** reminds Sales of client birthdays and anniversaries, with message drafts.
+7. **A daily job** reminds Marketing & Client Relations of client birthdays and anniversaries, with message drafts.
 
 ---
 
@@ -319,7 +319,7 @@ These are fixed in the system. The CEO can do everything. A tick means that role
 | Copy and send the client survey link | | ✓ | | |
 | Create and manage users | CEO only | | | |
 
-**The principle:** a Project Manager can *ask* for money to be spent, but only Finance (or the CEO) can *approve* and *pay* it. This is deliberate, and it is enforced on the server, not just hidden in the menu.
+**The principle:** a Project Manager can *ask* for money to be spent, but only Operation & Finance (or the CEO) can *approve* and *pay* it. This is deliberate, and it is enforced on the server, not just hidden in the menu.
 
 ---
 
@@ -328,15 +328,15 @@ These are fixed in the system. The CEO can do everything. A tick means that role
 *"Aurora Bank Annual Gala", contract 400,000,000, paid 50% down and 50% before the event.*
 
 1. **Prepare.** Aurora Bank is already a client with a birthday reminder set. The lighting vendor is *Approved*.
-2. **Quote.** Sales drafts a quotation for 400,000,000 and sends it. The client accepts. Status: *Accepted*.
-3. **Win.** Finance opens Finance & Invoicing, chooses the 50% preset, presses **Confirm Down Payment**, checks the pop-up (200,000,000 received, PPh 23 as agreed) and confirms. The system creates **EVT-2026-GALA-01** at stage **DP Paid**, with a second *Scheduled* invoice for 200,000,000 due 7 days before the event.
+2. **Quote.** Marketing & Client Relations drafts a quotation for 400,000,000 and sends it. The client accepts. Status: *Accepted*.
+3. **Win.** Operation & Finance opens Finance & Invoicing, chooses the 50% preset, presses **Confirm Down Payment**, checks the pop-up (200,000,000 received, PPh 23 as agreed) and confirms. The system creates **EVT-2026-GALA-01** at stage **DP Paid**, with a second *Scheduled* invoice for 200,000,000 due 7 days before the event.
 4. **Produce.**
    - Project Manager adds the team in *Team & access* and creates tasks. Design uploads files, moves the project to **Design Uploaded**, then **Client Approval** once the client signs off.
-   - Project Manager raises a PO to the lighting vendor and a cash advance for the field team. Finance **approves** both, pays the vendor's down payment (order *DP Paid*) and **disburses** the advance.
-   - Project moves to **Vendor Dispatch**. Warehouse creates the delivery order and the sofas and truss go *In-Transit*.
-   - Finance **issues** the final invoice and receives the second 200,000,000. Receivables shows nothing outstanding.
+   - Project Manager raises a PO to the lighting vendor and a cash advance for the field team. Operation & Finance **approves** both, pays the vendor's down payment (order *DP Paid*) and **disburses** the advance.
+   - Project moves to **Vendor Dispatch**. Operation & Finance creates the delivery order and the sofas and truss go *In-Transit*.
+   - Operation & Finance **issues** the final invoice and receives the second 200,000,000. Receivables shows nothing outstanding.
 5. **Deliver.** The invitation was published and sent three weeks earlier. On the night, staff scan QR codes at the Main Entrance. Project moves to **Execution Event**.
-6. **Close.** Project moves to **Post-Event Feedback**; the Project Manager copies and sends the survey link, and the client rates it **9.2**. Finance reviews the crew bonus pool (base rate x 0.92 for each person) and disburses it. Warehouse checks all fixed assets back in. Vendors are settled and paid. The project moves to **Finished**. The Project P&L shows revenue, costs and margin; the budget shows no breach; the month is closed at month end.
+6. **Close.** Project moves to **Post-Event Feedback**; the Project Manager copies and sends the survey link, and the client rates it **9.2**. Operation & Finance reviews the crew bonus pool (base rate x 0.92 for each person) and disburses it. Operation & Finance checks all fixed assets back in. Vendors are settled and paid. The project moves to **Finished**. The Project P&L shows revenue, costs and margin; the budget shows no breach; the month is closed at month end.
 
 ---
 
@@ -354,7 +354,7 @@ These are fixed in the system. The CEO can do everything. A tick means that role
 | Record money received | Accounts Receivable > Receive payment |
 | Pay a vendor | Accounts Payable or Purchase Orders |
 | Check budget | Budgeting |
-| Move equipment | Warehouse |
+| Move equipment | Operation & Finance |
 | Run an event and guests | Events & Invitations |
 | Pay the crew bonus | Crew & Incentives |
 | See project profit | Project P&L |

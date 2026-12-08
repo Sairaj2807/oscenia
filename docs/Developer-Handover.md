@@ -88,8 +88,8 @@ Two separate identity layers exist. The backend will need to unify them (§8.2).
 | `rahmat@oscenia.co.id` | R. Hartono | CEO (everything) |
 | `lina@oscenia.co.id` | Lina W. | Finance |
 | `agus@oscenia.co.id` | Agus P. | Project Manager |
-| `dinda@oscenia.co.id` | Dinda A. | Sales & Marketing |
-| `bagus@oscenia.co.id` | Bagus S. | Warehouse & Ops |
+| `dinda@oscenia.co.id` | Dinda A. | Marketing & Client Relations |
+| `bagus@oscenia.co.id` | Bagus S. | Experience Design & Editing |
 
 The Topbar role switcher signs in as that role's demo user (`useAuth.switchRole`).
 

@@ -78,6 +78,22 @@ Shipped by hand on 7 Dec 2026 during trading hours, on the owner's explicit inst
 `/srv/oscenia/erp-backend.prev`), ERP release `20261207-123635` (website copied unchanged from
 `20261017-172415`, which is also the one-line rollback target). `fyers_v2` was not touched.
 
+## Role names (8 Dec 2026)
+
+The ERP now has six roles: **CEO**, **Operation & Finance**, **Marketing & Client Relations**,
+**Experience Design & Editing**, **Project Manager** and **Team Member**. Warehouse & Ops was merged into
+Finance (now Operation & Finance, which also holds the warehouse screens and the stock and delivery-order
+actions); Sales & Marketing was renamed; Experience Design & Editing is new (dashboard, projects, events,
+invitation templates; it may publish invitations and design templates, with no money access).
+
+Internal keys are unchanged (`finance`, `sales`, `pm`, `team`, `ceo`) except the new `experience`; the
+`warehouse` value stays in the Postgres `user_role` enum but nothing uses it. Migration `w1f4b6d8e930`
+moves any `warehouse` user to `finance` and folds a customised Warehouse screen list into Finance's.
+Production had no Warehouse or Sales users, so nobody changed role. Shipped on 8 Dec 2026 on the owner's
+explicit override of the trading-hours freeze: backup `/srv/oscenia/backups/pre-role-rename-*.sql.gz`,
+previous backend in `/srv/oscenia/erp-backend.prev`, ERP release `20261208-104403` (rollback: relink
+`site` to `20261207-123635`). `fyers_v2` was not touched.
+
 ## How it was verified
 
 | Check | Result |
