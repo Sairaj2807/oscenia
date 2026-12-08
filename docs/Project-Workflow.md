@@ -25,11 +25,12 @@ Every record in the ERP hangs off one number, the **Project ID** (for example `E
 
 | Role | Their part in the journey |
 |---|---|
-| **Sales & Marketing** | Keeps the client record, writes the quotation, gets it accepted, moves the project between stages, earns commission on won projects |
+| **Marketing & Client Relations** | Keeps the client record, writes the quotation, gets it accepted, moves the project between stages, earns commission on won projects |
 | **CEO** | Sees everything, approves anything, manages users and which screens each role can open |
-| **Finance** | Confirms the down payment, issues invoices, receives payments, approves cash out (purchase orders, advances, crew bonuses), posts journals, closes the month |
+| **Operation & Finance** | Confirms the down payment, issues invoices, receives payments, approves cash out (purchase orders, advances, crew bonuses), posts journals, closes the month |
 | **Project Manager** | Runs the project day to day: tasks, team, stages, invitations; raises purchase orders and cash advances **but cannot approve or pay them** |
-| **Warehouse & Ops** | Checks equipment and consumables out and back in, progresses delivery orders, files expenses and advance requests |
+| **Experience Design & Editing** | Designs the event pages, invitation templates and publishes invitations; reads the projects they work on, with no money screens |
+| *(Warehouse duties)* | Checks equipment and consumables out and back in, progresses delivery orders, files expenses and advance requests |
 | **Team member** | Works the tasks assigned to them and chats. No finance access |
 
 Which **screens** each role can open is shown on the *Role permissions* page (CEO only). Who may **approve or pay** inside a screen is fixed (section 12).
@@ -151,7 +152,7 @@ Draft  ->  Approved  ->  DP Paid  ->  Settled        (or Cancelled)
 5. When the vendor invoices and delivers, Finance **settles** the order, paying the rest. The order becomes *Settled*. Any difference between the order and the final bill is recorded as a variance.
 6. Vendor bills sit in **Accounts Payable** until paid. Paying a bill uses the same review pop-up.
 
-**B. Expense requests and cash advances (Procurement). Raised by Project Manager, Warehouse, Sales and others. Approved by Finance or CEO.**
+**B. Expense requests and cash advances (Procurement). Raised by Project Manager, Operation & Finance, Marketing & Client Relations and others. Approved by Finance or CEO.**
 
 ```
 Draft  ->  Pending  ->  Approved  ->  Disbursed  ->  Completed        (or Rejected)
@@ -170,7 +171,7 @@ Draft  ->  Pending  ->  Approved  ->  Disbursed  ->  Completed        (or Reject
 
 ### 6.5 Equipment and logistics
 
-**Screen: Warehouse. Owner: Warehouse & Ops (Project Manager can check stock).**
+**Screen: Warehouse. Owner: Operation & Finance (Project Manager can check stock).**
 
 There are two kinds of stock, handled differently:
 
@@ -260,13 +261,13 @@ Before marking a project **Finished**, check:
 
 ## 10. What each role does at each phase
 
-| Phase | Sales | Project Manager | Finance | Warehouse | CEO |
+| Phase | Marketing & Client Relations | Project Manager | Operation & Finance (incl. warehouse) | Experience Design | CEO |
 |---|---|---|---|---|---|
-| Prepare | Client records | Team and access | Chart of accounts, vendor approval | Stock | Users, role permissions |
+| Prepare | Client records | Team and access | Chart of accounts, vendor approval, stock | Invitation templates | Users, role permissions |
 | Quote | Writes and sends | | | | Can do all |
 | Win | Gets it accepted | | **Confirms down payment** | | |
-| Produce | Moves stages | Tasks, stages, POs requested | **Approves and pays**, issues invoices | Delivery orders, stock | Approves anything |
-| Deliver | Events (view) | **Publishes invitations**, runs check-in | | Equipment out | |
+| Produce | Moves stages | Tasks, stages, POs requested | **Approves and pays**, issues invoices, delivery orders, stock | Event pages and designs | Approves anything |
+| Deliver | Events (view) | **Publishes invitations**, runs check-in | Equipment out | **Publishes invitations** | |
 | Close | Commission report | Sends survey link, watches P&L and budget | **Bonus, receipts, period close** | Returns checked in | Sees the numbers |
 
 ---
@@ -289,7 +290,7 @@ Behind the scenes the system does these on its own:
 
 These are fixed in the system. The CEO can do everything. A tick means that role may do it.
 
-| Action | Finance | Project Manager | Sales | Warehouse |
+| Action | Operation & Finance | Project Manager | Marketing & Client Relations | Experience Design |
 |---|:-:|:-:|:-:|:-:|
 | Post or adjust journal entries | ✓ | | | |
 | Manage chart of accounts | ✓ | | | |
@@ -301,19 +302,19 @@ These are fixed in the system. The CEO can do everything. A tick means that role
 | Approve crew incentives | ✓ | | | |
 | Confirm a client down payment | ✓ | | | |
 | Raise a purchase order | ✓ | ✓ | ✓ | |
-| Request a cash advance | ✓ | ✓ | | ✓ |
-| File an expense report | ✓ | ✓ | | ✓ |
+| Request a cash advance | ✓ | ✓ | | |
+| File an expense report | ✓ | ✓ | | |
 | Advance a project stage | | ✓ | ✓ | |
 | Move a project back a stage | ✓ | ✓ | | |
 | Cancel a project | ✓ | | | |
 | Cancel or decline a quotation | ✓ | | ✓ | |
-| Check stock in and out | | ✓ | | ✓ |
-| Add stock items, progress a delivery order | | | | ✓ |
+| Check stock in and out | ✓ | ✓ | | |
+| Add stock items, progress a delivery order | ✓ | | | |
 | Add or edit client records | | | ✓ | |
 | Edit MoU / proposal templates | | | ✓ | |
 | Prepare marketing campaigns | | | ✓ | |
-| Publish an invitation | | ✓ | | |
-| Design invitation templates | | ✓ | | |
+| Publish an invitation | | ✓ | | ✓ |
+| Design invitation templates | | ✓ | | ✓ |
 | Set division, role and who is on a project | | ✓ | | |
 | Copy and send the client survey link | | ✓ | | |
 | Create and manage users | CEO only | | | |

@@ -274,7 +274,7 @@ async def test_only_roles_that_manage_stock_may_edit_archive_or_delete(
 
 async def test_the_warehouse_may(client: AsyncClient, client_for, api: str) -> None:
     item = await _item(client, api)
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert (
         await warehouse.patch(f"{api}/inventory/{item['id']}", json={"item": "Renamed"})
     ).status_code == 200

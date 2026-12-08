@@ -421,9 +421,9 @@ check('Finance may approve cash', roles.canDo('finance', 'approve_cash'))
 check('Finance may post journal entries', roles.canDo('finance', 'post_journal'))
 check('CEO may do everything',
   ['post_journal', 'approve_cash', 'pay_po', 'cancel_project'].every((a) => roles.canDo('ceo', a)))
-check('Warehouse may not approve cash', !roles.canDo('warehouse', 'approve_cash'))
+check('Experience Design may not approve cash', !roles.canDo('experience', 'approve_cash'))
 check('Sales and the CEO may run campaigns', roles.canDo('sales', 'manage_campaigns') && roles.canDo('ceo', 'manage_campaigns'))
-check('Finance and the Warehouse may not run campaigns', !roles.canDo('finance', 'manage_campaigns') && !roles.canDo('warehouse', 'manage_campaigns'))
+check('Finance and the Warehouse may not run campaigns', !roles.canDo('finance', 'manage_campaigns') && !roles.canDo('experience', 'manage_campaigns'))
 check('denial names the permitted role',
   (roles.denialReason('pm', 'approve_cash') || '').includes('Finance'),
   roles.denialReason('pm', 'approve_cash'))
@@ -753,7 +753,7 @@ check('sales may advance', roles.canDo('sales', 'advance_stage'))
 check('sales may NOT revert', !roles.canDo('sales', 'revert_stage'))
 check('PM may do both', roles.canDo('pm', 'advance_stage') && roles.canDo('pm', 'revert_stage'))
 check('warehouse may do neither',
-  !roles.canDo('warehouse', 'advance_stage') && !roles.canDo('warehouse', 'revert_stage'))
+  !roles.canDo('experience', 'advance_stage') && !roles.canDo('experience', 'revert_stage'))
 
 assertBooks('after board moves')
 
@@ -850,7 +850,7 @@ check('the surviving note is the right one', s().interactions['CL-01'].some((n) 
 check('editing a missing note is a no-op', s().updateInteraction('CL-01', 'IN-NOPE', { note: 'x' }) === false)
 check('deleting a missing note is a no-op', s().deleteInteraction('CL-01', 'IN-NOPE') === false)
 check('note editing is gated on edit_client',
-  roles.canDo('sales', 'edit_client') && !roles.canDo('warehouse', 'edit_client'))
+  roles.canDo('sales', 'edit_client') && !roles.canDo('experience', 'edit_client'))
 
 console.log('\n=== 35. Vendor attachments ===')
 // The download button previously had a tooltip and no onClick, so it did nothing.
@@ -1689,12 +1689,12 @@ const named = s().addProcurementRequest({
 check('a named request is accepted', Boolean(named), named?.id)
 check('the requester is stored on the record', named.by === 'Rina K.')
 check('it defaults to the signed-in user when omitted', (() => {
-  s().setRole('warehouse')
+  s().setRole('experience')
   const def = s().addProcurementRequest({
     project: 'EVT-2026-GALA-01', category: 'Field Cash Advance', amount: 900_000,
   })
   s().setRole('ceo')
-  return def?.by === roles.ROLES.warehouse.name
+  return def?.by === roles.ROLES.experience.name
 })())
 // The recap the client asked for: group and total by requester.
 const requesters = [...new Set(s().procurement.map((r) => r.by))]

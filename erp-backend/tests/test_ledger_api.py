@@ -475,7 +475,7 @@ async def test_only_the_ceo_and_finance_may_close_or_reopen_a_period(
 ) -> None:
     from app.domain.masters.models import Role
 
-    for role in (Role.PM, Role.SALES, Role.WAREHOUSE):
+    for role in (Role.PM, Role.SALES, Role.EXPERIENCE):
         who = await client_for(role)
         assert (await who.post(f"{api}/periods/2026/4/close")).status_code == 403, role
         assert (await who.post(f"{api}/periods/2026/4/reopen")).status_code == 403, role

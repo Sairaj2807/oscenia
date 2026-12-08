@@ -39,7 +39,7 @@ export const DEMO_USERS = {
   finance: 'lina@oscenia.co.id',
   pm: 'agus@oscenia.co.id',
   sales: 'dinda@oscenia.co.id',
-  warehouse: 'bagus@oscenia.co.id',
+  experience: 'bagus@oscenia.co.id',
   team: 'rina@oscenia.co.id',
 }
 

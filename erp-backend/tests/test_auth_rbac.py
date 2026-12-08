@@ -86,8 +86,8 @@ def test_no_role_sees_a_module_the_prototype_hides_from_it() -> None:
 
 
 @pytest.mark.parametrize("action", ["publish_invitation", "manage_templates"])
-def test_only_the_ceo_and_pm_publish_invitations_and_design_templates(action: str) -> None:
-    assert set(roles_permitted(action)) == {Role.CEO, Role.PM}
+def test_only_ceo_pm_and_experience_publish_invitations_and_design_templates(action: str) -> None:
+    assert set(roles_permitted(action)) == {Role.CEO, Role.PM, Role.EXPERIENCE}
 
 
 def test_every_role_action_is_a_known_action() -> None:
@@ -122,8 +122,8 @@ def test_finance_may_post_journals_and_approve_cash() -> None:
     assert can_do(Role.FINANCE, "manage_coa")
 
 
-def test_sales_and_warehouse_stay_out_of_the_ledger() -> None:
-    for role in (Role.SALES, Role.WAREHOUSE):
+def test_sales_and_experience_stay_out_of_the_ledger() -> None:
+    for role in (Role.SALES, Role.EXPERIENCE):
         assert not can_do(role, "post_journal")
         assert not can_do(role, "manage_coa")
         assert not can_do(role, "approve_cash")
@@ -349,7 +349,7 @@ async def test_logout_everywhere_revokes_every_session_of_that_person_only(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.WAREHOUSE])
+@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.EXPERIENCE])
 async def test_only_finance_and_the_ceo_may_post_a_journal(
     client_for, api: str, role: Role
 ) -> None:
@@ -359,7 +359,7 @@ async def test_only_finance_and_the_ceo_may_post_a_journal(
     assert response.status_code == 403, f"{role} must not post journals"
     body = response.json()
     assert body["action"] == "post_journal"
-    assert "CEO" in body["permitted"] and "Finance" in body["permitted"]
+    assert "CEO" in body["permitted"] and "Operation & Finance" in body["permitted"]
     assert "restricted to" in body["detail"]
 
 
@@ -370,7 +370,7 @@ async def test_finance_and_the_ceo_may_post(client_for, api: str, role: Role) ->
     assert response.status_code == 201, response.text
 
 
-@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.WAREHOUSE])
+@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.EXPERIENCE])
 async def test_only_finance_and_the_ceo_may_change_the_chart(
     client_for, api: str, role: Role
 ) -> None:
@@ -396,7 +396,7 @@ async def test_a_pm_may_read_but_not_write(client_for, api: str) -> None:
     ).status_code == 403
 
 
-@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.WAREHOUSE])
+@pytest.mark.parametrize("role", [Role.PM, Role.SALES, Role.EXPERIENCE])
 async def test_reversal_and_adjustment_are_gated_too(
     client_for, api: str, role: Role
 ) -> None:

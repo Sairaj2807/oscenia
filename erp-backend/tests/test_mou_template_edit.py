@@ -87,7 +87,7 @@ async def test_an_empty_clause_list_leaves_a_template_with_no_clauses(
     assert r.status_code == 200 and r.json()["clauses"] == []
 
 
-@pytest.mark.parametrize("role", [Role.PM, Role.FINANCE, Role.WAREHOUSE])
+@pytest.mark.parametrize("role", [Role.PM, Role.FINANCE, Role.EXPERIENCE])
 async def test_roles_without_the_action_cannot_create_edit_or_delete(
     client: AsyncClient, client_for, api: str, role: Role
 ) -> None:

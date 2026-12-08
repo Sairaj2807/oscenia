@@ -24,8 +24,8 @@ export const ROLES = {
   },
   finance: {
     id: 'finance',
-    label: 'Finance',
-    subtitle: 'Cash, ledger & approvals',
+    label: 'Operation & Finance',
+    subtitle: 'Cash, ledger, approvals & warehouse',
     initials: 'LW',
     name: 'Lina W.',
   },
@@ -38,22 +38,22 @@ export const ROLES = {
   },
   sales: {
     id: 'sales',
-    label: 'Sales & Marketing',
+    label: 'Marketing & Client Relations',
     subtitle: 'Quotes, CRM & own commissions',
     initials: 'DA',
     name: 'Dinda A.',
   },
-  warehouse: {
-    id: 'warehouse',
-    label: 'Warehouse & Ops',
-    subtitle: 'Logistics & inventory',
+  experience: {
+    id: 'experience',
+    label: 'Experience Design & Editing',
+    subtitle: 'Events, invitations & templates',
     initials: 'BS',
     name: 'Bagus S.',
   },
   // Staff and interns: a login for the workspace and chat, with no finance access (round 5).
   team: {
     id: 'team',
-    label: 'Team member',
+    label: 'Team Member',
     subtitle: 'Workspace & chat only',
     initials: 'RM',
     name: 'Rina M.',
@@ -72,7 +72,7 @@ export const ROLE_MODULES = {
   finance: [
     'dashboard', 'quotations', 'projects', 'finance', 'cash', 'receivables',
     'payables', 'pnl', 'accounting', 'coa', 'fixedassets', 'budgeting', 'simulator', 'crm', 'gcal', 'vendors',
-    'purchaseorders', 'procurement', 'payroll', 'sales', 'workspace', 'chat',
+    'purchaseorders', 'procurement', 'warehouse', 'payroll', 'sales', 'workspace', 'chat',
   ],
   // A PM oversees the budget plan, raises POs and advances, and watches the
   // pipeline and warehouse — but sees no company-wide ledger.
@@ -81,7 +81,7 @@ export const ROLE_MODULES = {
     'procurement', 'warehouse', 'workspace', 'chat', 'events', 'templates',
   ],
   sales: ['dashboard', 'quotations', 'projects', 'crm', 'gcal', 'cron', 'sales', 'finance', 'pnl', 'receivables', 'events', 'workspace', 'chat'],
-  warehouse: ['dashboard', 'projects', 'warehouse', 'procurement', 'workspace', 'chat'],
+  experience: ['dashboard', 'projects', 'events', 'templates', 'workspace', 'chat'],
   team: ['workspace', 'chat'],
 }
 
@@ -141,6 +141,7 @@ export const ROLE_ACTIONS = {
     'post_journal', 'manage_coa', 'manage_assets', 'edit_tax', 'approve_cash', 'approve_po', 'pay_po',
     'approve_incentive', 'confirm_dp', 'request_po', 'request_advance',
     'file_expense', 'revert_stage', 'cancel_project', 'cancel_quotation',
+    'manage_stock', 'add_stock', 'manage_do',
   ],
   // The restriction that matters: a PM may request, never approve or pay.
   pm: [
@@ -148,7 +149,7 @@ export const ROLE_ACTIONS = {
     'revert_stage', 'manage_stock', 'publish_invitation', 'manage_templates', 'manage_workspace',
   ],
   sales: ['cancel_quotation', 'advance_stage', 'edit_client', 'request_po', 'manage_mou_templates', 'manage_campaigns'],
-  warehouse: ['manage_stock', 'add_stock', 'manage_do', 'request_advance', 'file_expense'],
+  experience: ['publish_invitation', 'manage_templates'],
   team: [],
 }
 

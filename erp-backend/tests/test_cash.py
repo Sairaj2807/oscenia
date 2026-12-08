@@ -670,7 +670,7 @@ async def test_only_finance_may_top_up_the_float(
 ) -> None:
     from app.domain.masters.models import Role
 
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     response = await warehouse.post(f"{api}/petty-cash/top-up", json={"amount": "1000000"})
     assert response.status_code == 403
     assert response.json()["action"] == "approve_cash"

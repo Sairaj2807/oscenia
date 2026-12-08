@@ -36,7 +36,8 @@ class Role(enum.StrEnum):
     FINANCE = "finance"
     PM = "pm"
     SALES = "sales"
-    WAREHOUSE = "warehouse"
+    #: Events design and editing: invitations and templates, no money screens.
+    EXPERIENCE = "experience"
     #: Staff and interns: a login for the workspace and chat, with no finance access at all.
     TEAM = "team"
 

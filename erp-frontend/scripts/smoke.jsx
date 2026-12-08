@@ -299,7 +299,7 @@ for (const [route, needles] of [['/events/EV-03?tab=invitation', ['Smoke Studio'
 
 // Each role filters the sidebar differently, which is its own render path.
 console.log('\n=== Role switcher ===')
-for (const role of ['sales', 'warehouse', 'pm', 'finance', 'ceo']) {
+for (const role of ['sales', 'experience', 'pm', 'finance', 'ceo']) {
   s().setRole(role)
   try {
     const html = renderToString(

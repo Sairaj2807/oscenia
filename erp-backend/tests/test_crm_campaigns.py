@@ -537,7 +537,7 @@ async def test_sales_may_run_campaigns_and_the_warehouse_may_not_even_read_them(
 ) -> None:
     sales = await client_for(Role.SALES)
     assert (await _make(sales, api, [DEWI])).status_code == 201
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     for call in (
         warehouse.get(f"{api}/crm/contacts"),
         warehouse.get(f"{api}/crm/campaigns"),

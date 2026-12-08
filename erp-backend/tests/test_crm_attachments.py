@@ -133,7 +133,7 @@ async def test_only_people_who_may_edit_clients_can_file_or_remove_files(
     await client.post(
         f"{api}/interactions/{note['id']}/attachments", json={"attachment_id": stored["id"]}
     )
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     r = await warehouse.post(
         f"{api}/interactions/{note['id']}/attachments", json={"attachment_id": stored["id"]}
     )

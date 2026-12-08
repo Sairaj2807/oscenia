@@ -157,7 +157,7 @@ async def test_only_the_warehouse_and_the_ceo_may_draft_or_progress_an_order(
 
 async def test_the_warehouse_can_do_it(client: AsyncClient, client_for, api: str) -> None:
     project = await _confirmed(client, api)
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     r = await warehouse.post(
         f"{api}/delivery-orders",
         json={"project_id": project["id"], "lines": [{"item": "Truss", "qty": "3"}]},

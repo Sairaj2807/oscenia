@@ -37,14 +37,15 @@ def _mods(role: Role) -> list[str]:
 
 
 async def test_the_shipped_screens_are_unchanged() -> None:
-    assert can_see(Role.WAREHOUSE, "warehouse") and not can_see(Role.WAREHOUSE, "cash")
+    assert can_see(Role.FINANCE, "warehouse") and can_see(Role.EXPERIENCE, "events")
+    assert not can_see(Role.EXPERIENCE, "cash") and not can_see(Role.EXPERIENCE, "warehouse")
     assert ROLE_MODULES[Role.TEAM] == frozenset({"workspace", "chat"})
     assert GRANTABLE_MODULES == frozenset().union(
         *(m for m in rbac.DEFAULT_ROLE_MODULES.values() if isinstance(m, frozenset))
     )
 
 
-@pytest.mark.parametrize("role", [Role.FINANCE, Role.PM, Role.SALES, Role.WAREHOUSE])
+@pytest.mark.parametrize("role", [Role.FINANCE, Role.PM, Role.SALES, Role.EXPERIENCE])
 async def test_only_the_ceo_reaches_the_screen(client_for, api: str, role: Role) -> None:
     client = await client_for(role)
     assert (await client.get(f"{api}/permissions/modules")).status_code == 403
@@ -65,17 +66,17 @@ async def test_the_matrix_lists_every_role(client_for, api: str) -> None:
 
 
 async def test_a_granted_screen_opens_the_api_on_the_next_request(client_for, api: str) -> None:
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert (await warehouse.get(f"{api}/fixed-assets")).status_code == 403
 
     ceo = await client_for(Role.CEO)
-    wanted = [*_mods(Role.WAREHOUSE), "fixedassets"]
-    done = await ceo.put(f"{api}/permissions/modules/warehouse", json={"modules": wanted})
+    wanted = [*_mods(Role.EXPERIENCE), "fixedassets"]
+    done = await ceo.put(f"{api}/permissions/modules/experience", json={"modules": wanted})
     assert done.status_code == 200, done.text
-    row = next(r for r in done.json()["roles"] if r["role"] == "warehouse")
+    row = next(r for r in done.json()["roles"] if r["role"] == "experience")
     assert row["customised"] and "fixedassets" in row["modules"] and row["updated_by"]
 
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert (await warehouse.get(f"{api}/fixed-assets")).status_code == 200
     assert "fixedassets" in (await warehouse.get(f"{api}/auth/me")).json()["modules"]
 

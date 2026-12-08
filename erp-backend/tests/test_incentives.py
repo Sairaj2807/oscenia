@@ -586,7 +586,7 @@ async def test_only_those_who_approve_incentives_may_change_crew(
     client: AsyncClient, client_for, api: str
 ) -> None:
     bagus = await _crew(client, api, "Bagus", "5000000", "8")
-    for role in (Role.SALES, Role.WAREHOUSE, Role.PM):
+    for role in (Role.SALES, Role.EXPERIENCE, Role.PM):
         who = await client_for(role)
         assert (await who.patch(f"{api}/crew/{bagus['id']}", json={"name": "X"})).status_code == 403
         assert (await who.post(f"{api}/crew/{bagus['id']}/deactivate")).status_code == 403

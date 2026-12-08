@@ -128,7 +128,7 @@ async def test_only_the_ceo_and_pm_may_edit_a_project(
     client: AsyncClient, client_for: Any, api: str
 ) -> None:
     project = await _confirmed(client, api)
-    for role in (Role.SALES, Role.FINANCE, Role.WAREHOUSE):
+    for role in (Role.SALES, Role.FINANCE, Role.EXPERIENCE):
         who = await client_for(role)
         r = await who.patch(f"{api}/projects/{project['id']}", json={"name": "Hijack"})
         assert r.status_code == 403, role

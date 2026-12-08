@@ -381,9 +381,12 @@ export const dict = {
     'Full access': 'Akses penuh',
     'Quotes, CRM & own commissions': 'Penawaran, CRM & komisi pribadi',
     'Logistics & inventory': 'Logistik & inventaris',
+    'Cash, ledger, approvals & warehouse': 'Kas, buku besar, persetujuan & gudang',
+    'Events, invitations & templates': 'Acara, undangan & templat',
     'CEO': 'CEO',
-    'Sales & Marketing': 'Penjualan & Pemasaran',
-    'Warehouse & Ops': 'Gudang & Operasional',
+    'Operation & Finance': 'Operasional & Keuangan',
+    'Marketing & Client Relations': 'Pemasaran & Hubungan Klien',
+    'Experience Design & Editing': 'Desain Pengalaman & Penyuntingan',
 
     // --- page eyebrows / titles / subtitles ---
     'Executive Overview': 'Ikhtisar Eksekutif',

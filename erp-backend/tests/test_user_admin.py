@@ -33,7 +33,7 @@ async def make_user(client: AsyncClient, api: str, **kw: Any) -> dict[str, Any]:
 
 
 async def test_only_the_ceo_manages_users(client_for: Any, api: str) -> None:
-    for role in (Role.PM, Role.FINANCE, Role.SALES, Role.WAREHOUSE):
+    for role in (Role.PM, Role.FINANCE, Role.SALES, Role.EXPERIENCE):
         who = await client_for(role)
         assert (await who.get(f"{api}/users")).status_code == 403, role
         assert (await who.post(f"{api}/users", json=NEW)).status_code == 403, role
@@ -111,8 +111,8 @@ async def test_changing_a_role_changes_what_the_next_request_may_do(
     headers = {"Authorization": f"Bearer {token}"}
     assert (await anyone.get(f"{api}/trial-balance", headers=headers)).status_code != 403
 
-    r = await client.patch(f"{api}/users/{person['id']}", json={"role": "warehouse"})
-    assert r.status_code == 200 and r.json()["role"] == "warehouse"
+    r = await client.patch(f"{api}/users/{person['id']}", json={"role": "experience"})
+    assert r.status_code == 200 and r.json()["role"] == "experience"
     after = await anyone.post(f"{api}/journal-entries", json={}, headers=headers)
     assert after.status_code == 403, "the same token now has the new role"
 

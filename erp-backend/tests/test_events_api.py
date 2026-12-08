@@ -330,7 +330,7 @@ async def test_sales_work_on_events_but_cannot_publish_or_design(client_for: Any
 
 
 async def test_finance_and_warehouse_do_not_see_events(client_for: Any, api: str) -> None:
-    for role in (Role.FINANCE, Role.WAREHOUSE):
+    for role in (Role.FINANCE, Role.EXPERIENCE):
         http = await client_for(role)
         assert (await http.get(f"{api}/events")).status_code == 403
         assert (

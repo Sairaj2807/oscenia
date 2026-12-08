@@ -227,7 +227,7 @@ async def test_only_those_who_manage_the_workspace_can_get_or_regenerate_a_link(
     client: AsyncClient, client_for: Any, api: str, make_project
 ) -> None:
     pid = await make_project(stage=Stage.POST_EVENT_FEEDBACK)
-    for role in (Role.WAREHOUSE, Role.SALES, Role.FINANCE):
+    for role in (Role.EXPERIENCE, Role.SALES, Role.FINANCE):
         who = await client_for(role)
         assert (await who.get(f"{api}/projects/{pid}/survey-link")).status_code == 403, role
         assert (

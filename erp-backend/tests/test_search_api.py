@@ -441,7 +441,7 @@ async def test_search_only_returns_kinds_the_role_may_open(
         assert _ids(await _search(team, api, query), kind) == [], f"team found {kind}"
         assert (await _search(team, api, query))["total"] == 0
 
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert "IT-90" in _ids(await _search(warehouse, api, "Line array"), "inventory")
     assert "PR-901" in _ids(await _search(warehouse, api, "Crew Meals"), "procurement")
     for kind, query in (

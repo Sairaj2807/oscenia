@@ -139,7 +139,7 @@ async def test_a_vendors_file_is_only_for_people_who_work_with_vendors(
         f"{api}/vendors/{vendor['id']}/attachments",
         json={"attachment_id": file["id"], "kind": "Bank letter"},
     )
-    warehouse = await client_for(Role.WAREHOUSE)  # no vendors module
+    warehouse = await client_for(Role.EXPERIENCE)  # no vendors module
     assert (await warehouse.get(f"{api}/vendors/{vendor['id']}/attachments")).status_code == 403
     assert (await warehouse.get(f"{api}/attachments/{file['id']}")).status_code == 404, (
         "a file filed on a vendor is not fetchable by guessing its id"
@@ -202,7 +202,7 @@ async def test_only_those_who_raise_purchase_orders_may_record_delivery(
     vendor = await _vendor(client, api)
     order = await _order(client, api, vendor["id"])
     await client.post(f"{api}/purchase-orders/{order['id']}/approve")
-    warehouse = await client_for(Role.WAREHOUSE)  # cannot raise purchase orders
+    warehouse = await client_for(Role.EXPERIENCE)  # cannot raise purchase orders
     r = await warehouse.put(
         f"{api}/purchase-orders/{order['id']}/delivery", json={"status": "Delivered"}
     )
@@ -276,6 +276,6 @@ async def test_a_clients_history_is_for_those_who_see_crm(
     client: AsyncClient, client_for: Any, api: str
 ) -> None:
     project = await _confirmed(client, api)
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     r = await warehouse.get(f"{api}/clients/{project['client_id']}/history")
     assert r.status_code == 403

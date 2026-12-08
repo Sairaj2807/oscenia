@@ -31,8 +31,8 @@ from app.domain.masters.models import Role
 ROLE_META: dict[Role, dict[str, str]] = {
     Role.CEO: {"label": "CEO", "subtitle": "Full access", "initials": "RH", "name": "R. Hartono"},
     Role.FINANCE: {
-        "label": "Finance",
-        "subtitle": "Cash, ledger & approvals",
+        "label": "Operation & Finance",
+        "subtitle": "Cash, ledger, approvals & warehouse",
         "initials": "LW",
         "name": "Lina W.",
     },
@@ -43,19 +43,19 @@ ROLE_META: dict[Role, dict[str, str]] = {
         "name": "Agus P.",
     },
     Role.SALES: {
-        "label": "Sales & Marketing",
+        "label": "Marketing & Client Relations",
         "subtitle": "Quotes, CRM & own commissions",
         "initials": "DA",
         "name": "Dinda A.",
     },
-    Role.WAREHOUSE: {
-        "label": "Warehouse & Ops",
-        "subtitle": "Logistics & inventory",
+    Role.EXPERIENCE: {
+        "label": "Experience Design & Editing",
+        "subtitle": "Events, invitations & templates",
         "initials": "BS",
         "name": "Bagus S.",
     },
     Role.TEAM: {
-        "label": "Team member",
+        "label": "Team Member",
         "subtitle": "Workspace & chat only",
         "initials": "RM",
         "name": "Rina M.",
@@ -90,6 +90,7 @@ ROLE_MODULES: dict[Role, str | frozenset[str]] = {
             "vendors",
             "purchaseorders",
             "procurement",
+            "warehouse",
             "payroll",
             "sales",
             "workspace",
@@ -131,8 +132,10 @@ ROLE_MODULES: dict[Role, str | frozenset[str]] = {
             "chat",
         }
     ),
-    Role.WAREHOUSE: frozenset(
-        {"dashboard", "projects", "warehouse", "procurement", "workspace", "chat"}
+    # Design and editing for events: the event pages and invitation templates, and a read of
+    # the projects they work on. No money screens.
+    Role.EXPERIENCE: frozenset(
+        {"dashboard", "projects", "events", "templates", "workspace", "chat"}
     ),
     # Staff and interns see the workspace and chat and nothing else. What they may open
     # inside either is decided by their workspace persona, not by this table — which is why
@@ -246,6 +249,10 @@ ROLE_ACTIONS: dict[Role, str | frozenset[str]] = {
             "revert_stage",
             "cancel_project",
             "cancel_quotation",
+            # Warehouse duties, merged in from the retired Warehouse & Ops role.
+            "manage_stock",
+            "add_stock",
+            "manage_do",
         }
     ),
     # The restriction that matters: a PM may request, never approve or pay.
@@ -272,9 +279,7 @@ ROLE_ACTIONS: dict[Role, str | frozenset[str]] = {
             "manage_campaigns",
         }
     ),
-    Role.WAREHOUSE: frozenset(
-        {"manage_stock", "add_stock", "manage_do", "request_advance", "file_expense"}
-    ),
+    Role.EXPERIENCE: frozenset({"publish_invitation", "manage_templates"}),
     Role.TEAM: frozenset(),
 }
 

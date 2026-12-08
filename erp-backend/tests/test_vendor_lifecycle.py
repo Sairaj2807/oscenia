@@ -249,7 +249,7 @@ async def test_a_role_that_cannot_touch_vendors_cannot_move_or_tick_one(
     client: AsyncClient, client_for: Any, api: str
 ) -> None:
     v = await _vendor(client, api)
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert (await _stage(warehouse, api, v["id"], "Onboarding")).status_code in (403, 404)
     assert (
         await warehouse.put(f"{api}/vendors/{v['id']}/checks/reference", json={"done": True})

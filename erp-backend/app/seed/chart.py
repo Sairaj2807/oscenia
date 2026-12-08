@@ -128,7 +128,7 @@ SEED_USERS: list[tuple[str, str, str, Role]] = [
     ("lina@oscenia.co.id", "Lina W.", "LW", Role.FINANCE),
     ("agus@oscenia.co.id", "Agus P.", "AP", Role.PM),
     ("dinda@oscenia.co.id", "Dinda A.", "DA", Role.SALES),
-    ("bagus@oscenia.co.id", "Bagus S.", "BS", Role.WAREHOUSE),
+    ("bagus@oscenia.co.id", "Bagus S.", "BS", Role.EXPERIENCE),
 ]
 
 # ---------------------------------------------------------------------------
@@ -248,6 +248,8 @@ async def seed_users(session: AsyncSession, *, include_demo: bool | None = None)
     for email, name, initials, role in SEED_USERS if include_demo else []:
         if email in existing:
             user = by_email[email]
+            # A demo login follows the shipped role list when a role is retired or renamed.
+            user.role = role
             if user.password_hash is None:
                 user.password_hash = hash_password(DEMO_PASSWORD)
             continue

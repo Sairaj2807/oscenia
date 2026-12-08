@@ -95,7 +95,7 @@ async def test_the_system_user_cannot_be_turned_into_a_login(db: AsyncSession) -
 async def test_deactivating_ends_access_and_every_session(
     db: AsyncSession, anon_client: AsyncClient, api: str
 ) -> None:
-    await add_user(db, "temp@oscenia.co.id", "Temp Staff", Role.WAREHOUSE, REAL_PASSWORD)
+    await add_user(db, "temp@oscenia.co.id", "Temp Staff", Role.EXPERIENCE, REAL_PASSWORD)
     tokens = (
         await anon_client.post(
             f"{api}/auth/login", json={"email": "temp@oscenia.co.id", "password": REAL_PASSWORD}

@@ -1015,7 +1015,7 @@ for (const [clientId, r] of Object.entries(seedRelations)) {
   {
     const { ROLES, canSee } = await import('../src/lib/roles.js')
     check(Object.keys(ROLES).every((r) => canSee(r, 'gcal') === canSee(r, 'crm')), 'R3 Google Calendar: the page is seen by exactly the CRM roles')
-    check(['ceo', 'finance', 'sales'].every((r) => canSee(r, 'gcal')) && !canSee('pm', 'gcal') && !canSee('warehouse', 'gcal'), 'R3 Google Calendar: CEO, finance and sales; not PM or warehouse')
+    check(['ceo', 'finance', 'sales'].every((r) => canSee(r, 'gcal')) && !canSee('pm', 'gcal') && !canSee('experience', 'gcal'), 'R3 Google Calendar: CEO, finance and sales; not PM or warehouse')
   }
   check(S().googleEvents.length >= 10 && S().googleEvents.every((e) => /^\d{4}-\d{2}-\d{2}$/.test(e.date)), 'C2: the simulated Google calendar has dated events')
 
@@ -1250,7 +1250,7 @@ for (const [clientId, r] of Object.entries(seedRelations)) {
   check(go('V-03', 'Onboarding', { role: 'ceo' }) === null && stage('V-03') === 'Onboarding', 'V2: lifting a blacklisting means vetting again (Onboarding)')
   check(go('V-03', 'Onboarding', { role: 'ceo' }) === 'The vendor is already there.', 'V2: no no-op changes')
   check(go('V-01', 'Somewhere', { role: 'ceo' }) === 'Unknown stage.', 'V2: unknown stages are refused')
-  check(go('V-01', 'Blacklisted', { role: 'warehouse', reason: 'x' }) !== null && stage('V-01') === 'Active', 'V2: a login without vendor rights changes nothing')
+  check(go('V-01', 'Blacklisted', { role: 'experience', reason: 'x' }) !== null && stage('V-01') === 'Active', 'V2: a login without vendor rights changes nothing')
 
   // New vendors.
   check(S().addVendorProspect('V-77', 'Agus P.') && stage('V-77') === 'Prospect' && !S().addVendorProspect('V-77', 'x'), 'V2: a new vendor enters as a Prospect, once')
@@ -1646,7 +1646,7 @@ for (const [clientId, r] of Object.entries(seedRelations)) {
   registerTemplates(S().customTemplates)
 
   // Who may: CEO and PMs only, in the role table and in the store.
-  check(canDo('ceo', 'manage_templates') && canDo('pm', 'manage_templates') && !['finance', 'sales', 'warehouse'].some((r) => canDo(r, 'manage_templates')), 'R3 studio: only the CEO and PMs manage templates')
+  check(canDo('ceo', 'manage_templates') && canDo('pm', 'manage_templates') && canDo('experience', 'manage_templates') && !['finance', 'sales'].some((r) => canDo(r, 'manage_templates')), 'R3 studio: only the CEO, PMs and Experience Design manage templates')
   check(Object.keys(ROLES).every((r) => canSee(r, 'templates') === canDo(r, 'manage_templates')), 'R3 studio: the sidebar item shows for exactly the roles that may manage templates')
   check(S().createTemplate({ family: 'private' }, 'finance') === null && S().createTemplate({ from: 'gala' }, 'sales') === null && S().customTemplates.length === 0, 'R3 studio: finance and sales cannot create templates')
   const id = S().createTemplate({ from: 'royal' }, 'pm')

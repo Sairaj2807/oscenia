@@ -460,7 +460,7 @@ async def test_sales_may_edit_and_the_warehouse_may_not_even_read(
     sales = await client_for(Role.SALES)
     r = await sales.post(f"{api}/clients/{cid}/contacts", json={"name": "Added by sales"})
     assert r.status_code == 201
-    warehouse = await client_for(Role.WAREHOUSE)
+    warehouse = await client_for(Role.EXPERIENCE)
     assert (await warehouse.get(f"{api}/clients/{cid}/relations")).status_code == 403
     assert (await warehouse.get(f"{api}/crm/calendar")).status_code == 403
 
