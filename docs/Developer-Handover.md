@@ -86,7 +86,7 @@ Two separate identity layers exist. The backend will need to unify them (§8.2).
 | Email | Person | Role |
 |---|---|---|
 | `rahmat@oscenia.co.id` | R. Hartono | CEO (everything) |
-| `lina@oscenia.co.id` | Lina W. | Finance |
+| `lina@oscenia.co.id` | Lina W. | Operation & Finance |
 | `agus@oscenia.co.id` | Agus P. | Project Manager |
 | `dinda@oscenia.co.id` | Dinda A. | Marketing & Client Relations |
 | `bagus@oscenia.co.id` | Bagus S. | Experience Design & Editing |

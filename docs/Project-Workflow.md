@@ -1,6 +1,6 @@
 # Oscenia ERP: how a project flows, from first quote to closed books
 
-*Written 7 Dec 2026 for the people who run Oscenia's events: sales, project managers, finance, warehouse and the CEO. It follows one project from the day a client asks for a price to the day the books for it are closed. Everything here comes from how the live system is built; where something is good practice rather than something the system enforces, the text says so.*
+*Written 7 Dec 2026, updated 8 Dec 2026 with the new role names, for the people who run Oscenia's events: marketing and client relations, project managers, operation and finance, experience design and the CEO. It follows one project from the day a client asks for a price to the day the books for it are closed. Everything here comes from how the live system is built; where something is good practice rather than something the system enforces, the text says so.*
 
 ---
 
