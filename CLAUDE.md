@@ -2,6 +2,10 @@
 
 Read this before any git, build or deploy action.
 
+**New session? Read, in order:** `docs/SESSION-HANDOFF.md` (the map and the gotchas), `docs/GO-LIVE-STATUS.md`
+(what is live), `docs/DEPLOY-RUNBOOK.md` (ship and roll back). Feature guides: `docs/Roles-and-Permissions.md`,
+`docs/Website-Admin-Guide.md`, `docs/Project-Workflow.md`. History of deploys: `docs/CHANGELOG.md`.
+
 ## What this repo is
 
 One repo holds everything Oscenia ships: the marketing website, the ERP (frontend and
@@ -46,7 +50,7 @@ rewrites values like `VITE_API_URL=/api/v1` into `C:/Program Files/Git/api/v1`.
 - **`fyers_v2` is a live trading bot on the same server: never interrupt it.** No Oscenia server work 09:00-15:45 IST on weekdays; never stop,
   restart or edit it or `/root/Fyers_v2`; starting it again is the owner's call. Its orders go out over IPv4 (`194.164.148.203`, the whitelisted
   address) thanks to a line in `/etc/gai.conf`; do not undo that. Details: `deploy/vps/README.md` and `docs/GO-LIVE-STATUS.md`.
-- **Backups do not exist yet**; the production database is the only copy of the data.
+- **Backups are manual only** (`deploy/vps/backup-db.sh` before each deploy); nothing is scheduled, and the production database holds the only live copy of the data.
 - Short chat answers when the owner says "answer in chat"; approvals come one numbered decision at a time.
 
 ## Session protocol (so nothing is lost between sessions)

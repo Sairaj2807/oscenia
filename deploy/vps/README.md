@@ -52,7 +52,7 @@ and runs `alembic upgrade head` before each start. About 120 MB RSS idle.
 | First CEO | **created 2026-10-17**: Sairaj Bangar (`sdbangar2808@gmail.com`, role `ceo`); signing in against the API on the server returns 200 |
 | Swap | **2 GB `/swapfile` added 2026-10-17** (in `/etc/fstab`), `vm.swappiness=10` in `/etc/sysctl.d/99-oscenia-swap.conf`, so swap is an emergency reserve and does not push the neighbours' idle memory out |
 | AI minutes | off until `AI_API_KEY` is set in `/srv/oscenia/api.env` |
-| Backups | none yet |
+| Backups | manual only: `deploy/vps/backup-db.sh <label>` writes `/srv/oscenia/backups/<label>-<time>.sql.gz`; nothing scheduled yet |
 
 ## Remaining steps
 

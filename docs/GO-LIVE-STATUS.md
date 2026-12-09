@@ -4,12 +4,25 @@
 [`deploy/vps/README.md`](../deploy/vps/README.md) (how production runs) and
 [`finance-backend/STATUS.md`](./finance-backend/STATUS.md) (the backend's history).
 
+## Current state (updated 9 Dec 2026)
+
+| | |
+|---|---|
+| Live release (static files) | `/var/www/oscenia/releases/20261209-104225` (previous: `20261208-111833`) |
+| Alembic head on the server | `x2a5c7e9f041` (website admin). Chain before it: `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
+| ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
+| Website admin | `/admin`, separate accounts. One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
+| Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
+| Code | Work is on local branches `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` (a chain, each on top of the last). **Not on GitHub**: pushing fails with HTTP 403 for the account in use, so GitHub `main` is behind production. Until that is fixed, the only copies of this code are the local clone (kept at `C:\Oscenia-monorepo`) and what is deployed on the server |
+| How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
+| Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
+
 ## In one paragraph
 
 The marketing website, the ERP and its API are **live on one domain, `https://osceniaevents.com`**, on a
 shared VPS. `/` is the website, `/erp/` is the ERP, `/api/*` is the API. Sign-in is real: there are no demo
-accounts and no offline mode in the deployed build. One user exists (the CEO, Sairaj Bangar). **There are
-no backups yet**, the AI minutes key is not set, and the code is on GitHub: **merged into `main` on 21 Oct 2026**.
+accounts and no offline mode in the deployed build. On 17 Oct one user existed (the CEO, Sairaj Bangar). **There are
+no scheduled backups**, the AI minutes key is not set, and GitHub `main` holds the monorepo as of 21 Oct 2026 but is **behind production** (the Dec work is unpushed, see the table above).
 
 ## What is live
 
@@ -123,7 +136,7 @@ rerun after the last frontend-only fixes (they did not touch the backend).
 
 | | |
 |---|---|
-| **Backups** | **None.** Nightly `pg_dump` plus `/srv/oscenia/uploads`, copied off the box, with a restore rehearsal. Do this before real data goes in |
+| **Backups** | **Manual only** (a dump before each deploy, see above). Still missing: nightly `pg_dump` plus `/srv/oscenia/uploads`, copied off the box, with a restore rehearsal. Do this before real data goes in |
 | **AI meeting minutes** | Off until `AI_API_KEY` is set in `/srv/oscenia/api.env` (owner will provide it later) |
 | **Old server checkout** | Done: `main` has the new layout. So the old checkout `/var/www/oscenia-web` on the server (at the old `eab6848`) must **never be pulled**: it has no `package.json` at its root any more and its update routine would fail. Production is not deployed from GitHub; it is shipped with `deploy/vps/ship-static.sh` and `update-api.sh` |
 | **SSH access** | By root password, which was shared in chat. SSH keys with a non-root deploy user, and a rotated password, are still advised (the owner chose to defer) |

@@ -1,4 +1,57 @@
-# Session handoff: Oscenia ERP, phases P0 to P9
+# Session handoff
+
+> **Start here (updated 9 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
+> points to are the memory. Read in this order: this page, [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) (what is live
+> and open), [DEPLOY-RUNBOOK](./DEPLOY-RUNBOOK.md) (how to ship and roll back), then the feature page you need.
+
+## What this is
+Oscenia: an events company. One monorepo holds the marketing website (`website/`), the ERP (`erp-frontend/`,
+`erp-backend/`) and the VPS deployment (`deploy/vps/`). Live at https://osceniaevents.com on a **shared** VPS
+(194.164.148.203) that also runs a live trading bot (`fyers_v2`). The owner, Sairaj Bangar (CEO), directs the work
+in chat and shares server credentials per task.
+
+## Where the working copy is
+`C:\Oscenia-monorepo` is the full git clone with all the December work. The older folders under
+`C:\Oscenia-website-and-ERP-main` (`oscenia-web/`, `erp-prototype/`) are the pre-monorepo layout and are stale;
+do not deploy from them. A `.git` at that workspace root must not be committed or pushed from.
+
+## Branch and GitHub state
+- GitHub `Sairaj2807/oscenia` `main` = the monorepo as of 21 Oct 2026. Production is ahead of it.
+- Local branch chain, each on top of the last: `feature/role-permissions` > `feature/role-rename` >
+  `feature/site-admin` (the live code, HEAD). **Not pushed**: `git push` fails with HTTP 403 for the account on
+  this machine (the account needs write access to the repo, or a token with it). Until the owner fixes that,
+  keep `C:\Oscenia-monorepo` safe: it and the server are the only copies. Once it pushes: open a PR from
+  `feature/site-admin` into `main`; never force-push.
+
+## Features shipped in Dec 2026 (details in the linked docs)
+| Date | What | Doc |
+|---|---|---|
+| 7 Dec | CEO can choose which screens each role sees | [Roles-and-Permissions](./Roles-and-Permissions.md) |
+| 8 Dec | Six roles; Warehouse merged into Operation & Finance; Experience Design & Editing added | same |
+| 9 Dec | Website admin `/admin` for the Services portfolio | [Website-Admin-Guide](./Website-Admin-Guide.md) |
+Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP).
+PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`.
+
+## Habits the owner expects
+- "Answer in chat" means plan or explain in chat, do not build yet; "go ahead" approves the plan given.
+- Ask before server changes; one decision at a time. Weekday 09:00-15:45 IST is a freeze, overridable only by
+  the owner for a named deploy.
+- Client names stay as placeholders (Brand A-F). Respect `prefers-reduced-motion`.
+- Never put a password, key or secret in a file; remind the owner to rotate credentials they paste in chat.
+- Report truthfully: if a test fails or a step was skipped, say so.
+
+## Gotchas learned the hard way
+- ERP built without `VITE_API_URL=/api/v1` calls localhost and nobody can log in (8 Dec outage). See runbook.
+- Backend tests need Docker Postgres on port 5433; a stale second pytest run on the same DB causes flaky
+  failures; one workspace test (task audit order) is a known flake.
+- Port 8000 on the owner's PC is used by another app; use another port for a local API (e.g. 8011).
+- The website plays an intro on every fresh load and redirects to `/`; to test another route open `/`, press
+  Escape, click the nav link. Public portfolio data is browser-cached for ~20 s.
+- A new role needs a Postgres enum migration and updates in both `rbac.py` and `roles.js`.
+
+---
+
+# Older history: ERP phases P0 to P9 (written 14 Oct 2026, kept for reference)
 
 > **Update, 17 Oct 2026.** This repository is now one monorepo deployed on one VPS (`https://osceniaevents.com`). Read [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) first, then [deploy/vps/README](../deploy/vps/README.md). Path changes: `erp-frontend/` is now `erp-frontend/`, `oscenia-web/` is now `website/`. Deploys are no longer by Vercel CLI. Production has real login only (demo mode is dev and tests only), pages are role-guarded and the API gates reads by module. Where this document disagrees with that, the newer docs win.
 
