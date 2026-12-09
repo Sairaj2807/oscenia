@@ -9,6 +9,7 @@ Every route on the site, section by section: what it shows, where its content co
 | `/about` | `src/pages/About.jsx` | About intro · Name meaning · What Oscenia stands for · Vision · Why Oscenia · Our Value |
 | `/services` | `src/pages/Services.jsx` | Header · Portfolio grid (+ case-study dialog) · Featured project |
 | `/contact` | `src/pages/Contact.jsx` | Inquiry form · Our Office (map) |
+| `/admin` | `src/pages/admin/AdminApp.jsx` | Website admin for the Services portfolio (see [Website-Admin-Guide](../../docs/Website-Admin-Guide.md)) |
 | any other path | `src/pages/NotFound.jsx` | 404 |
 
 Every route shares the shell from `Layout.jsx`: the navy background, the cursor ripple, the fixed header, the floating WhatsApp bead and the footer. Home places its footer itself, on top of the closing film.

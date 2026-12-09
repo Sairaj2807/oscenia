@@ -94,6 +94,13 @@ explicit override of the trading-hours freeze: backup `/srv/oscenia/backups/pre-
 previous backend in `/srv/oscenia/erp-backend.prev`, ERP release `20261208-104403` (rollback: relink
 `site` to `20261207-123635`). `fyers_v2` was not touched.
 
+## Website admin (9 Dec 2026)
+
+`/admin` on the public site edits the Services portfolio (tiles and case pages, English and
+Indonesian text, images, order, hide/delete). Separate sign-in from the ERP; first admin
+`madocks.ai@gmail.com`. Migration `x2a5c7e9f041`; DB backup `pre-site-admin-20261209-104110`.
+Full guide: [Website-Admin-Guide.md](Website-Admin-Guide.md).
+
 ## How it was verified
 
 | Check | Result |
