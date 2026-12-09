@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { EVENT_RADIUS, PORTFOLIO } from '../data/site'
+import { EVENT_RADIUS } from '../data/site'
+import { usePortfolio } from '../data/portfolio'
 import { SERVICES_VELVET } from '../data/placeholders'
 import { useI18n } from '../i18n/LanguageContext'
 import useScrollProgress, { easeInOut, easeOut, span } from '../components/useScrollProgress'
@@ -114,6 +115,7 @@ function Portfolio() {
   const { t } = useI18n()
   const s = t.services
   const reduced = useReduced()
+  const { projects } = usePortfolio()
   const [gridRef, p] = useScrollProgress('pass')
   const gather = reduced ? 1 : easeOut(span(p, 0.04, 0.42))
 
@@ -136,7 +138,7 @@ function Portfolio() {
         id="portfolio"
         ref={gridRef}
         className="mx-auto mt-16 grid scroll-mt-28 max-w-content grid-cols-2 gap-3 sm:mt-24 sm:gap-5 md:grid-cols-3">
-        {PORTFOLIO.map((project, i) => {
+        {projects.map((project, i) => {
           const from = SCATTER[i % SCATTER.length]
           const k = 1 - gather
           return (

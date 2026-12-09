@@ -38,6 +38,7 @@ from app.domain.assets.models import DeliveryOrder
 from app.domain.cash.models import Attachment
 from app.domain.chat.models import ChatAttachment, ChatMeetingFile
 from app.domain.events.models import EventMedia
+from app.domain.site.models import PortfolioImage, PortfolioProject
 from app.domain.workspace.models import TaskAttachment
 
 DAY = 24 * 60 * 60
@@ -50,6 +51,10 @@ KEY_COLUMNS: tuple[InstrumentedAttribute[str] | InstrumentedAttribute[str | None
     TaskAttachment.storage_key,
     EventMedia.storage_key,
     DeliveryOrder.signature_key,
+    PortfolioImage.storage_key,
+    PortfolioProject.logo_key,
+    PortfolioProject.tile_key,
+    PortfolioProject.hero_key,
 )
 
 #: An unfinished upload this old is a leftover from a crash, not an upload in progress.

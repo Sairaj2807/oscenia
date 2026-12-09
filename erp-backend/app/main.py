@@ -46,6 +46,8 @@ from app.domain.payroll.router import router as payroll_router
 from app.domain.payroll.survey_router import router as survey_router
 from app.domain.reports.router import router as reports_router
 from app.domain.search.router import router as search_router
+from app.domain.site.router import admin_router as site_admin_router
+from app.domain.site.router import public_router as site_public_router
 from app.domain.workspace.router import router as workspace_router
 from app.jobs.router import router as jobs_router
 
@@ -138,6 +140,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router, prefix=prefix)
     app.include_router(users_router, prefix=prefix)
     app.include_router(permissions_router, prefix=prefix)
+    app.include_router(site_public_router, prefix=prefix)
+    app.include_router(site_admin_router, prefix=prefix)
     app.include_router(password_reset_router, prefix=prefix)
     app.include_router(accounts_router, prefix=prefix, dependencies=guarded)
     app.include_router(ap_router, prefix=prefix, dependencies=guarded)

@@ -187,7 +187,12 @@ def test_every_table_with_a_storage_key_is_protected() -> None:
     holders = {
         table.name
         for table in Base.metadata.tables.values()
-        if any(column.name.endswith(("storage_key", "signature_key")) for column in table.columns)
+        if any(
+            column.name.endswith(
+                ("storage_key", "signature_key", "logo_key", "tile_key", "hero_key")
+            )
+            for column in table.columns
+        )
     }
     protected = {column.class_.__tablename__ for column in KEY_COLUMNS}
     assert holders == protected, f"add {holders - protected} to KEY_COLUMNS"

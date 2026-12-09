@@ -123,6 +123,16 @@ PHOTO = FileKind(
 ARTWORK = FileKind(
     "artwork", max_bytes=15 * MB, types=_IMAGES, image_max_side=3000, aliases=_IMAGE_ALIASES
 )
+#: Website portfolio photographs (tile, hero, gallery) and client logos, uploaded by a site admin.
+SITE_IMAGE = FileKind(
+    "site_image", max_bytes=15 * MB, types=_IMAGES, image_max_side=2400, aliases=_IMAGE_ALIASES
+)
+SITE_LOGO = FileKind(
+    "site_logo",
+    max_bytes=2 * MB,
+    types={"image/png": (".png",), "image/webp": (".webp",)},
+    image_max_side=600,
+)
 VIDEO = FileKind(
     "video",
     max_bytes=200 * MB,
@@ -136,7 +146,11 @@ MUSIC = FileKind(
 )
 
 KINDS: dict[str, FileKind] = {
-    k.name: k for k in (ATTACHMENT, CHAT_FILE, TASK_FILE, SIGNATURE, PHOTO, ARTWORK, VIDEO, MUSIC)
+    k.name: k
+    for k in (
+        ATTACHMENT, CHAT_FILE, TASK_FILE, SIGNATURE, PHOTO, ARTWORK, SITE_IMAGE, SITE_LOGO, VIDEO,
+        MUSIC,
+    )
 }
 
 #: Every stored extension's type, so a content-addressed key can be served with the right one.

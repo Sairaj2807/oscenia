@@ -1,4 +1,5 @@
-import { Routes, Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import Intro from './components/Intro'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -8,7 +9,19 @@ import ServiceCase from './pages/ServiceCase'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
 
+// The website admin is its own screen: no intro, no site header, and its code is only fetched here.
+const AdminApp = lazy(() => import('./pages/admin/AdminApp'))
+
 export default function App() {
+  const { pathname } = useLocation()
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-navy-900" />}>
+        <AdminApp />
+      </Suspense>
+    )
+  }
+
   return (
     <>
       {/* Overlays the site on the first visit of a session. Routes still mount

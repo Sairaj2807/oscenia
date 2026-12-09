@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import { EVENT_RADIUS, PORTFOLIO } from '../data/site'
+import { EVENT_RADIUS } from '../data/site'
+import { useCase } from '../data/portfolio'
 import { useI18n } from '../i18n/LanguageContext'
 import useViewTransitionNavigate from '../components/useViewTransitionNavigate'
 import Reveal from '../components/Reveal'
@@ -13,16 +14,30 @@ import { LogoBadge } from './Services'
 // as a strip, and the way back to the grid.
 export default function ServiceCase() {
   const { slug } = useParams()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const go = useViewTransitionNavigate()
-  const project = PORTFOLIO.find((p) => p.slug === slug)
-  if (!project) return <NotFound />
+  const { status, project } = useCase(slug)
+  if (status === 'missing') return <NotFound />
+  if (!project) return null
 
   const cs = t.services.caseStudy
-  const copy = { ...cs, ...t.services.cases[slug] }
+  // The write-up comes from the admin (both languages are required there); until it arrives, or
+  // if the API is down, the page shows the generic placeholder text.
+  const copy = {
+    ...cs,
+    ...t.services.cases[slug],
+    ...(project.intro ? { intro: project.intro[lang] || project.intro.en } : {}),
+    ...(project.body ? { body: project.body[lang] || project.body.en } : {}),
+  }
+  const hasWriteUp = status === 'ready' || status === 'fallback'
   const back = '/services#portfolio'
-  // Twice over, so translating the track by half its width loops seamlessly.
-  const strip = [...project.gallery, ...project.gallery]
+  // Long enough that translating the track by half its width loops without a gap, however few
+  // photographs the event has: repeat the set until a half holds at least six.
+  const gallery = project.gallery || []
+  const once = gallery.length
+    ? Array.from({ length: Math.ceil(6 / gallery.length) }, () => gallery).flat()
+    : []
+  const strip = [...once, ...once]
 
   return (
     <article className="pb-24 pt-24 sm:pt-28">
@@ -43,13 +58,16 @@ export default function ServiceCase() {
         </figure>
       </div>
 
-      <Reveal className="mx-auto mt-16 max-w-3xl px-6 text-center sm:mt-20">
-        <p className="text-sm text-white/80 sm:text-base">{copy.intro}</p>
-        <p className="mt-6 text-sm leading-relaxed text-white/60">{copy.body}</p>
-      </Reveal>
+      {hasWriteUp && (
+        <Reveal className="mx-auto mt-16 max-w-3xl px-6 text-center sm:mt-20">
+          <p className="whitespace-pre-line text-sm text-white/80 sm:text-base">{copy.intro}</p>
+          <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-white/60">{copy.body}</p>
+        </Reveal>
+      )}
 
       {/* Pauses under the pointer so a photo can actually be looked at. With
           reduced motion the track stands still and scrolls sideways instead. */}
+      {strip.length > 0 && (
       <div
         className="group mt-16 overflow-hidden motion-reduce:overflow-x-auto sm:mt-20"
         role="region"
@@ -59,7 +77,7 @@ export default function ServiceCase() {
           {strip.map((src, i) => (
             <li
               key={i}
-              aria-hidden={i >= project.gallery.length}
+              aria-hidden={i >= once.length}
               className="aspect-[783/498] w-[72vw] shrink-0 overflow-hidden sm:w-[24rem]"
               style={EVENT_RADIUS}
             >
@@ -68,6 +86,7 @@ export default function ServiceCase() {
           ))}
         </ul>
       </div>
+      )}
 
       <div className="mt-14 text-center">
         <Link

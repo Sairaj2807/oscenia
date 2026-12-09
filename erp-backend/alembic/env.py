@@ -24,6 +24,7 @@ import app.domain.events.models  # noqa: E402
 import app.domain.gcal.models  # noqa: E402
 import app.domain.ledger.models  # noqa: E402
 import app.domain.masters.models  # noqa: E402
+import app.domain.site.models  # noqa: E402  (site_admins, portfolio)
 import app.domain.workspace.models  # noqa: E402
 import app.jobs.models  # noqa: E402
 from alembic import context
