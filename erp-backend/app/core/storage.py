@@ -138,6 +138,13 @@ VIDEO = FileKind(
     max_bytes=200 * MB,
     types={"video/mp4": (".mp4",), "video/quicktime": (".mov",), "video/webm": (".webm",)},
 )
+#: A website event video, uploaded by a site admin. Smaller than the invitation video limit:
+#: the API is small and shared. Only formats every browser plays (H.264 MP4, WebM).
+SITE_VIDEO = FileKind(
+    "site_video",
+    max_bytes=100 * MB,
+    types={"video/mp4": (".mp4",), "video/webm": (".webm",)},
+)
 MUSIC = FileKind(
     "music",
     max_bytes=20 * MB,
@@ -148,8 +155,8 @@ MUSIC = FileKind(
 KINDS: dict[str, FileKind] = {
     k.name: k
     for k in (
-        ATTACHMENT, CHAT_FILE, TASK_FILE, SIGNATURE, PHOTO, ARTWORK, SITE_IMAGE, SITE_LOGO, VIDEO,
-        MUSIC,
+        ATTACHMENT, CHAT_FILE, TASK_FILE, SIGNATURE, PHOTO, ARTWORK, SITE_IMAGE, SITE_LOGO,
+        SITE_VIDEO, VIDEO, MUSIC,
     )
 }
 

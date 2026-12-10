@@ -77,6 +77,18 @@ class Settings(BaseSettings):
     #: such. The key lives only here — it never reaches a browser and is never logged.
     ai_provider: str = ""
     ai_api_key: str = ""
+
+    # --- website inquiries (Start Your Event form) ---------------------------
+    #: Outgoing mail. A blank host means inquiries are saved but not emailed. The password is
+    #: only ever set in the server's environment file, never in the repository.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    #: Who receives each inquiry (comma separated).
+    inquiry_to: str = (
+        "official@osceniaevents.com,marissa@osceniaevents.com,evelyne@osceniaevents.com"
+    )
     #: Empty uses the provider's default model.
     ai_model: str = ""
     #: Empty uses the provider's own address; set for a compatible host (or a test double).

@@ -49,6 +49,8 @@ class PortfolioProject(Base):
     logo_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     tile_key: Mapped[str] = mapped_column(String(200))
     hero_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    #: The event's video: plays muted on hover over the tile, and with controls on the case page.
+    video_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     intro_en: Mapped[str] = mapped_column(Text)
     body_en: Mapped[str] = mapped_column(Text)
     intro_id: Mapped[str] = mapped_column(Text)
@@ -74,3 +76,55 @@ class PortfolioImage(Base):
     )
     storage_key: Mapped[str] = mapped_column(String(200))
     position: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class ClientLogo(Base):
+    """One mark in the client and sponsor strip on the Home page."""
+
+    __tablename__ = "client_logos"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    name: Mapped[str] = mapped_column(String(80))
+    logo_key: Mapped[str] = mapped_column(String(200))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    published: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Testimonial(Base):
+    """A client quote on the Home page. ``author`` is the company (and person, if wanted)."""
+
+    __tablename__ = "testimonials"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    quote_en: Mapped[str] = mapped_column(Text)
+    #: Optional: the Indonesian site shows the English quote when this is empty.
+    quote_id: Mapped[str] = mapped_column(Text, default="", server_default="")
+    author: Mapped[str] = mapped_column(String(120))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    published: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Inquiry(Base):
+    """A Start Your Event form, kept so none is lost if the email cannot be sent."""
+
+    __tablename__ = "site_inquiries"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        PgUUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    name: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(254), default="", server_default="")
+    company: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    phone: Mapped[str] = mapped_column(String(60), default="", server_default="")
+    event_type: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    guests: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    event_date: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    details: Mapped[str] = mapped_column(Text, default="", server_default="")
+    emailed: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
