@@ -4,32 +4,44 @@
 
 export const CONTACT = {
   phone: '+62 821-3330-2776',
-  email: 'osceniaevents@gmail.com',
+  email: 'official@osceniaevents.com',
   whatsapp: 'https://wa.me/6282133302776',
-  address:
-    'Jl. Jenderal Sudirman No.45 - 46, RT.3/RW.4, Karet Semanggi, Kecamatan Setiabudi, Kota Jakarta Selatan, Daerah Khusus Ibukota Jakarta 12930',
+  // Shown on separate lines, in this order.
+  addressLines: [
+    'Sampoerna Strategic Square, 25th Floor',
+    'Jl. Jend. Sudirman Kav. 45',
+    'Jakarta Selatan 12930',
+  ],
   mapUrl:
-    'https://www.google.com/maps/search/?api=1&query=Jl.+Jenderal+Sudirman+No.45-46+Jakarta+Selatan+12930',
+    'https://www.google.com/maps/search/?api=1&query=Sampoerna+Strategic+Square+Jl.+Jend.+Sudirman+Kav.+45+Jakarta+Selatan+12930',
   // Embeddable map for the Office section. `output=embed` needs no API key.
-  // NOTE: the pin is building-level only — the client hasn't confirmed the floor
-  // yet ("aku gatau untuk lantai pastinya"), so the address is still incomplete.
   mapEmbedUrl:
-    'https://www.google.com/maps?q=Jl.+Jenderal+Sudirman+No.45-46+Karet+Semanggi+Setiabudi+Jakarta+Selatan+12930&output=embed',
-  locations: 'Jakarta · Bali · Singapore',
+    'https://www.google.com/maps?q=Sampoerna+Strategic+Square+Jl.+Jend.+Sudirman+Kav.+45+Jakarta+Selatan+12930&output=embed',
+  locations: 'Jakarta · Surabaya · Bali',
 }
 
 export const SOCIALS = [
-  { name: 'Instagram', href: 'https://instagram.com', icon: 'instagram' },
-  { name: 'TikTok', href: 'https://tiktok.com', icon: 'tiktok' },
+  { name: 'Instagram', href: 'https://www.instagram.com/osceniaevents?gwpx=MTM4dTJxM3BmcHlhMA%3D%3D&utm_source=qr', icon: 'instagram' },
+  { name: 'TikTok', href: 'https://www.tiktok.com/@oscenia.events?_r=1&_t=ZS-9C4ugHAyb5g', icon: 'tiktok' },
   { name: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
   { name: 'WhatsApp', href: 'https://wa.me/6282133302776', icon: 'whatsapp' },
 ]
 
 // Footer "Follow Along" list (brand names are language-independent)
 export const FOLLOW = [
-  { href: 'https://instagram.com', label: 'Instagram' },
-  { href: 'https://tiktok.com', label: 'Tiktok' },
+  { href: 'https://www.instagram.com/osceniaevents?gwpx=MTM4dTJxM3BmcHlhMA%3D%3D&utm_source=qr', label: 'Instagram' },
+  { href: 'https://www.tiktok.com/@oscenia.events?_r=1&_t=ZS-9C4ugHAyb5g', label: 'Tiktok' },
   { href: 'https://linkedin.com', label: 'LinkedIn' },
+]
+
+// The four event categories. They align by index with dict[lang].contact.eventTypes and
+// dict[lang].direct.items, and a project's `type` is an index into them. The slug is the
+// category page's address: /categories/<slug>.
+export const CATEGORIES = [
+  'event-management-production',
+  'brand-activation-experiences',
+  'creative-content-production',
+  'talent-entertainment',
 ]
 
 // Route paths only — labels come from the dictionary (dict[lang].nav)
@@ -94,7 +106,7 @@ export const FORMAT_IMAGES = [
 //   - the matching write-up in dict[lang].services.cases[slug]
 // Styling and animation need no changes.
 //
-// `type` indexes dict[lang].contact.eventTypes, so the event-type line
+// `type` indexes CATEGORIES / dict[lang].contact.eventTypes, so the event-type line
 // translates for free. `img` is the designer's thumbnail for each slot
 // (brand-assets/3. Services Page/Photo Assets/Service_thumbnail_1-6.png);
 // until each event has its own photographs, every case page's gallery strip
@@ -108,7 +120,7 @@ export const PORTFOLIO = [
   { slug: 'brand-a', client: 'Brand A', logo: '', img: SHOT(1), type: 1, gallery: GALLERY },
   { slug: 'brand-b', client: 'Brand B', logo: '', img: SHOT(2), type: 1, gallery: GALLERY },
   { slug: 'brand-c', client: 'Brand C', logo: '', img: SHOT(3), type: 0, gallery: GALLERY },
-  { slug: 'brand-d', client: 'Brand D', logo: '', img: SHOT(4), type: 4, gallery: GALLERY },
-  { slug: 'brand-e', client: 'Brand E', logo: '', img: SHOT(5), type: 3, gallery: GALLERY },
+  { slug: 'brand-d', client: 'Brand D', logo: '', img: SHOT(4), type: 0, gallery: GALLERY },
+  { slug: 'brand-e', client: 'Brand E', logo: '', img: SHOT(5), type: 0, gallery: GALLERY },
   { slug: 'brand-f', client: 'Brand F', logo: '', img: SHOT(6), type: 1, gallery: GALLERY },
 ]

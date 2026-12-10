@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EVENT_RADIUS } from '../data/site'
 import { useCase } from '../data/portfolio'
 import { useI18n } from '../i18n/LanguageContext'
 import useViewTransitionNavigate from '../components/useViewTransitionNavigate'
+import Lightbox from '../components/Lightbox'
 import Reveal from '../components/Reveal'
 import NotFound from './NotFound'
 import { LogoBadge } from './Services'
@@ -17,6 +19,9 @@ export default function ServiceCase() {
   const { t, lang } = useI18n()
   const go = useViewTransitionNavigate()
   const { status, project } = useCase(slug)
+  // Which photo is open at full size (null: none), and whether the hero has turned into the player.
+  const [photo, setPhoto] = useState(null)
+  const [playing, setPlaying] = useState(false)
   if (status === 'missing') return <NotFound />
   if (!project) return null
 
@@ -31,13 +36,7 @@ export default function ServiceCase() {
   }
   const hasWriteUp = status === 'ready' || status === 'fallback'
   const back = '/services#portfolio'
-  // Long enough that translating the track by half its width loops without a gap, however few
-  // photographs the event has: repeat the set until a half holds at least six.
   const gallery = project.gallery || []
-  const once = gallery.length
-    ? Array.from({ length: Math.ceil(6 / gallery.length) }, () => gallery).flat()
-    : []
-  const strip = [...once, ...once]
 
   return (
     <article className="pb-24 pt-24 sm:pt-28">
@@ -46,9 +45,38 @@ export default function ServiceCase() {
           className="relative h-[62svh] min-h-[320px] overflow-hidden rounded-2xl border border-white/10 bg-navy-800"
           style={{ viewTransitionName: `case-${project.slug}` }}
         >
-          <img src={project.img} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-          <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 sm:p-10">
+          {playing && project.video ? (
+            <video
+              src={project.video}
+              poster={project.img}
+              controls
+              autoPlay
+              playsInline
+              className="absolute inset-0 h-full w-full bg-black object-contain"
+            />
+          ) : (
+            <img src={project.img} alt="" className="h-full w-full object-cover" />
+          )}
+          {!playing && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />}
+          {project.video && !playing && (
+            <button
+              type="button"
+              aria-label={t.services.playVideo}
+              onClick={() => setPlaying(true)}
+              className="group absolute inset-0 flex items-center justify-center focus:outline-none"
+            >
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-black/45 ring-1 ring-white/70 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-gold-light sm:h-24 sm:w-24">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="ms-1 h-8 w-8 fill-white sm:h-10 sm:w-10">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </button>
+          )}
+          <figcaption
+            className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 transition-opacity duration-300 sm:p-10 ${
+              playing ? 'opacity-0' : ''
+            }`}
+          >
             <div>
               <h1 className="text-5xl font-medium leading-none text-white sm:text-7xl">{project.client}</h1>
               <p className="mt-2 text-sm text-white/85 sm:text-base">{t.contact.eventTypes[project.type]}</p>
@@ -65,28 +93,33 @@ export default function ServiceCase() {
         </Reveal>
       )}
 
-      {/* Pauses under the pointer so a photo can actually be looked at. With
-          reduced motion the track stands still and scrolls sideways instead. */}
-      {strip.length > 0 && (
-      <div
-        className="group mt-16 overflow-hidden motion-reduce:overflow-x-auto sm:mt-20"
-        role="region"
-        aria-label={copy.galleryLabel}
-      >
-        <ul className="animate-marquee flex w-max gap-4 group-hover:[animation-play-state:paused] sm:gap-5">
-          {strip.map((src, i) => (
-            <li
-              key={i}
-              aria-hidden={i >= once.length}
-              className="aspect-[783/498] w-[72vw] shrink-0 overflow-hidden sm:w-[24rem]"
-              style={EVENT_RADIUS}
-            >
-              <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+      {/* The event's photographs only (the video is above, in the hero). Each opens at full size. */}
+      {gallery.length > 0 && (
+        <ul
+          className="mx-auto mt-16 grid max-w-content grid-cols-2 gap-3 px-4 sm:mt-20 sm:gap-5 sm:px-6 md:grid-cols-3"
+          aria-label={copy.galleryLabel}
+        >
+          {gallery.map((src, i) => (
+            <li key={src + i}>
+              <button
+                type="button"
+                onClick={() => setPhoto(i)}
+                aria-label={`${t.services.photoLabel} ${i + 1}`}
+                className="group block aspect-[783/498] w-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                style={EVENT_RADIUS}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                />
+              </button>
             </li>
           ))}
         </ul>
-      </div>
       )}
+      <Lightbox photos={gallery} index={photo} onIndex={setPhoto} onClose={() => setPhoto(null)} />
 
       <div className="mt-14 text-center">
         <Link

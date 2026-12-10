@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { dict } from '../../i18n/dict'
 import { adminApi } from './adminApi'
 import ProjectEditor from './ProjectEditor'
+import { LogosPanel, TestimonialsPanel } from './SiteContent'
 
 const TYPES = dict.en.contact.eventTypes
 const FIELD = 'w-full rounded-lg border border-white/15 bg-navy-800 px-3 py-2 text-sm text-white focus:border-gold focus:outline-none'
@@ -192,6 +193,7 @@ export default function AdminApp() {
   const [admin, setAdmin] = useState(undefined) // undefined: checking · null: signed out
   const [view, setView] = useState({ name: 'list' })
   const [showPassword, setShowPassword] = useState(false)
+  const [tab, setTab] = useState('projects')
 
   useEffect(() => {
     document.title = 'Website admin — Oscenia'
@@ -216,7 +218,30 @@ export default function AdminApp() {
   return (
     <Shell admin={admin} onSignOut={signOut} onPassword={() => setShowPassword((v) => !v)}>
       {showPassword && <PasswordForm onClose={() => setShowPassword(false)} />}
-      {view.name === 'list' ? (
+      {view.name === 'list' && (
+        <nav className="mb-8 flex gap-2 border-b border-white/10 pb-3 text-sm" aria-label="Website sections">
+          {[
+            ['projects', 'Services projects'],
+            ['logos', 'Client logos'],
+            ['testimonials', 'Testimonials'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-current={tab === id ? 'page' : undefined}
+              className={`rounded-full px-4 py-1.5 transition-colors ${tab === id ? 'bg-gold text-navy-950' : 'text-white/70 hover:text-white'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
+      {view.name === 'list' && tab === 'logos' ? (
+        <LogosPanel />
+      ) : view.name === 'list' && tab === 'testimonials' ? (
+        <TestimonialsPanel />
+      ) : view.name === 'list' ? (
         <ProjectList onNew={() => setView({ name: 'edit', project: null })} onEdit={(p) => setView({ name: 'edit', project: p })} />
       ) : (
         <>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EVENT_RADIUS } from '../data/site'
 import { usePortfolio } from '../data/portfolio'
@@ -25,12 +25,14 @@ const prefersReduced = () =>
 
 const useReduced = () => useState(prefersReduced)[0]
 
-export default function Services() {
+// `category` (an index into the four event categories) turns this into a category page: the same
+// curtain, heading and grid, but only that category's events (routes: /categories/:slug).
+export default function Services({ category }) {
   return (
     <>
       <Velvet />
       <Stage />
-      <Portfolio />
+      <Portfolio category={category} />
     </>
   )
 }
@@ -75,6 +77,7 @@ function Velvet() {
 // arrival, then as the page moves on the letters rise away and the curtains
 // draw fully off, leaving the velvet for the heading.
 function Stage() {
+  const { t } = useI18n()
   const reduced = useReduced()
   const [ref, p] = useScrollProgress()
   // Both start almost at once: a stretch at the top where scrolling moved
@@ -92,6 +95,27 @@ function Stage() {
           <BeadCurtain className="h-full w-full" />
         </div>
         <Curtains open={open} />
+        {/* Tells a visitor the page goes on. It fades as soon as they start to scroll. */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-8 z-20 flex flex-col items-center gap-2 text-white/85"
+          style={{ opacity: reduced ? 1 : 1 - span(p, 0, 0.12) }}
+        >
+          <span className="text-[11px] uppercase tracking-[0.3em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">
+            {t.services.scrollPrompt}
+          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 motion-safe:animate-bounce"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
       </div>
     </section>
   )
@@ -111,11 +135,13 @@ const SCATTER = [
 
 // 3:03. Pulled up by a full screen so the heading scrolls in over the stage's
 // last pinned frame — empty velvet — instead of after it.
-function Portfolio() {
+function Portfolio({ category }) {
   const { t } = useI18n()
   const s = t.services
   const reduced = useReduced()
-  const { projects } = usePortfolio()
+  const { status, projects: all } = usePortfolio()
+  const isCategory = category !== undefined
+  const projects = isCategory ? all.filter((p) => p.type === category) : all
   const [gridRef, p] = useScrollProgress('pass')
   const gather = reduced ? 1 : easeOut(span(p, 0.04, 0.42))
 
@@ -125,11 +151,28 @@ function Portfolio() {
     >
       <Reveal className="text-center" duration={1600}>
         <p className="eyebrow mb-5">{s.eyebrow}</p>
-        <h1 className="mx-auto max-w-3xl font-serif text-3xl leading-snug text-white sm:text-5xl">
-          {s.heading[0]}{' '}
-          <span className="align-[-0.08em] font-display text-5xl italic text-gold sm:text-7xl">&amp;</span>{' '}
-          {s.heading[1]}
-        </h1>
+        {isCategory ? (
+          <>
+            <h1 className="mx-auto max-w-3xl font-serif text-3xl leading-snug text-white sm:text-5xl">
+              {t.direct.items[category].title}
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-base">
+              {t.direct.items[category].desc}
+            </p>
+            <Link
+              to="/services#portfolio"
+              className="mt-6 inline-block text-xs uppercase tracking-[0.18em] text-gold-light/90 hover:text-gold-light"
+            >
+              ← {s.category.back}
+            </Link>
+          </>
+        ) : (
+          <h1 className="mx-auto max-w-3xl font-serif text-3xl leading-snug text-white sm:text-5xl">
+            {s.heading[0]}{' '}
+            <span className="align-[-0.08em] font-display text-5xl italic text-gold sm:text-7xl">&amp;</span>{' '}
+            {s.heading[1]}
+          </h1>
+        )}
       </Reveal>
 
       {/* The anchor a case page's Back returns to: scrolled so the grid sits
@@ -156,6 +199,9 @@ function Portfolio() {
           )
         })}
       </div>
+      {isCategory && projects.length === 0 && status !== 'loading' && (
+        <p className="mt-16 text-center text-white/60">{s.category.empty}</p>
+      )}
 
       {/* The page's one call to action, in the same glass as Home and About,
           once the work has been seen. */}
@@ -173,6 +219,22 @@ function Portfolio() {
 function Tile({ project }) {
   const { t } = useI18n()
   const go = useViewTransitionNavigate()
+  const reduced = useReduced()
+  const video = useRef(null)
+  const [playing, setPlaying] = useState(false)
+  // Each tile with a video is a preview: it plays, silent, while the pointer (or keyboard focus)
+  // is on it, and rewinds when it leaves. Nothing downloads until then (preload="none").
+  const startPreview = () => {
+    if (reduced || !video.current) return
+    video.current.play().catch(() => {})
+  }
+  const stopPreview = () => {
+    const v = video.current
+    if (!v) return
+    v.pause()
+    v.currentTime = 0
+    setPlaying(false)
+  }
   const to = `/services/${project.slug}`
   const type = t.contact.eventTypes[project.type]
 
@@ -184,6 +246,10 @@ function Tile({ project }) {
         e.preventDefault()
         go(to)
       }}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && startPreview()}
+      onPointerLeave={stopPreview}
+      onFocus={startPreview}
+      onBlur={stopPreview}
       className="group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
     >
       <figure
@@ -196,6 +262,23 @@ function Tile({ project }) {
           loading="lazy"
           className="h-full w-full object-cover grayscale transition-all duration-700 ease-out group-hover:scale-[1.04] group-hover:grayscale-0 group-focus-visible:grayscale-0 [@media(hover:none)]:grayscale-0"
         />
+        {project.video && (
+          <video
+            ref={video}
+            src={project.video}
+            poster={project.img}
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            tabIndex={-1}
+            onPlaying={() => setPlaying(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+              playing ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
         <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 sm:p-4">
           <div className="translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">

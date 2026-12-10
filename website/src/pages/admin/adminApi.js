@@ -44,6 +44,16 @@ export const adminApi = {
   setPublished: (id, published) =>
     call(`/projects/${id}/visibility?published=${published}`, { method: 'POST' }),
   reorder: (ids) => call('/projects/reorder', { method: 'POST', body: { ids } }),
+  logos: () => call('/logos'),
+  createLogo: (body) => call('/logos', { method: 'POST', body }),
+  updateLogo: (id, body) => call(`/logos/${id}`, { method: 'PUT', body }),
+  removeLogo: (id) => call(`/logos/${id}`, { method: 'DELETE' }),
+  reorderLogos: (ids) => call('/logos/reorder', { method: 'POST', body: { ids } }),
+  testimonials: () => call('/testimonials'),
+  createTestimonial: (body) => call('/testimonials', { method: 'POST', body }),
+  updateTestimonial: (id, body) => call(`/testimonials/${id}`, { method: 'PUT', body }),
+  removeTestimonial: (id) => call(`/testimonials/${id}`, { method: 'DELETE' }),
+  reorderTestimonials: (ids) => call('/testimonials/reorder', { method: 'POST', body: { ids } }),
   upload: (kind, file) => {
     const form = new FormData()
     form.append('file', file)

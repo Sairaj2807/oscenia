@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { THREAD_ONE, THREAD_TWO, buildLink, threadTwoPath } from '../data/formatsMotion'
 import { headlineDurationMs } from '../data/headline'
-import { FORMAT_IMAGES } from '../data/site'
+import { CATEGORIES, FORMAT_IMAGES } from '../data/site'
+import { usePortfolio, useTestimonials } from '../data/portfolio'
 import { useI18n } from '../i18n/LanguageContext'
 import BackdropVideo from '../components/BackdropVideo'
 import Footer from '../components/Footer'
@@ -107,6 +109,9 @@ function offsetWithin(el, root) {
 
 function Formats() {
   const { t } = useI18n()
+  // The same projects the Services page shows: an event added or changed there lands under its
+  // category here without anyone touching this page.
+  const { status, projects } = usePortfolio()
   const gridBox = useRef(null)
   const lastTitle = useRef(null)
   const photos = useRef([])
@@ -244,6 +249,9 @@ function Formats() {
               item={item}
               src={FORMAT_IMAGES[i]}
               index={i}
+              to={`/categories/${CATEGORIES[i]}`}
+              events={projects.filter((p) => p.type === i)}
+              loading={status === 'loading'}
               titleRef={i === t.direct.items.length - 1 ? lastTitle : undefined}
               photoRef={(el) => (photos.current[i] = el)}
             />
@@ -262,7 +270,8 @@ function Formats() {
 // the toss; inside it, .format-card-lift is the hover swell and float; inside
 // that, the frame keeps its halo and its slow zoom of the photo. The caption is
 // split the same way — sideways on the figcaption, upward on the block within.
-function FormatCard({ item, src, index, titleRef, photoRef }) {
+function FormatCard({ item, src, index, to, events, loading, titleRef, photoRef }) {
+  const { t } = useI18n()
   const low = index % 2 === 1
   const toss = useCardToss(low ? 'right' : 'left')
   return (
@@ -270,6 +279,12 @@ function FormatCard({ item, src, index, titleRef, photoRef }) {
       <figure className="group">
         <div ref={toss.photo}>
           <div className="format-card-lift">
+            <Link
+              to={to}
+              aria-label={item.title}
+              tabIndex={-1}
+              className="block rounded-[1.25rem] focus:outline-none"
+            >
             <div
               ref={photoRef}
               // The gold halo only shows while the card is hovered, and only on
@@ -285,6 +300,7 @@ function FormatCard({ item, src, index, titleRef, photoRef }) {
                 className="aspect-[3/2] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
               />
             </div>
+            </Link>
           </div>
         </div>
         <figcaption
@@ -294,11 +310,39 @@ function FormatCard({ item, src, index, titleRef, photoRef }) {
           }`}
         >
           <div ref={toss.rise}>
-            <span ref={titleRef} className="block">
-              {item.title}
-            </span>
-            <span className="mt-2 block max-w-md font-sans text-sm leading-relaxed text-white/45 opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:ms-auto">
+            <Link
+              to={to}
+              className="block rounded-md transition-colors hover:text-gold-light focus:outline-none focus-visible:ring-1 focus-visible:ring-gold-light"
+            >
+              <span ref={titleRef} className="block">
+                {item.title}
+              </span>
+            </Link>
+            {/* Always readable on a touch screen, which has no hover to reveal it. */}
+            <span className="mt-2 block max-w-md font-sans text-sm leading-relaxed text-white/45 opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:ms-auto [@media(hover:none)]:opacity-100">
               {item.desc}
+            </span>
+            <span
+              className={`mt-4 flex max-w-md flex-wrap items-center gap-2 font-sans ${
+                low ? 'sm:ms-auto sm:justify-end' : ''
+              }`}
+            >
+              {events.map((e) => (
+                <Link
+                  key={e.slug}
+                  to={`/services/${e.slug}`}
+                  className="rounded-full border border-white/20 px-3 py-1 text-xs text-white/75 transition-colors hover:border-gold hover:text-gold-light focus:outline-none focus-visible:border-gold"
+                >
+                  {e.client}
+                </Link>
+              ))}
+              {events.length === 0 && !loading && <span className="text-xs text-white/40">{t.direct.noEvents}</span>}
+              <Link
+                to={to}
+                className="px-1 text-xs uppercase tracking-[0.14em] text-gold-light/90 hover:text-gold-light"
+              >
+                {t.direct.viewAll} →
+              </Link>
             </span>
           </div>
         </figcaption>
@@ -314,8 +358,13 @@ const prefersReduced = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 function Testimonials() {
-  const { t } = useI18n()
-  const items = t.testimonials.items
+  const { t, lang } = useI18n()
+  // The admin's testimonials once the API answers; the built-in ones until then, or if it cannot
+  // be reached. An admin who has removed every one hides the section.
+  const fromApi = useTestimonials()
+  const items = fromApi
+    ? fromApi.map((r) => ({ quote: r.quote[lang] || r.quote.en, author: r.author }))
+    : t.testimonials.items
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reduced] = useState(prefersReduced)
@@ -335,6 +384,7 @@ function Testimonials() {
 
   const step = (delta) => setIndex((i) => (i + delta + items.length) % items.length)
   const item = items[index]
+  if (!item) return null
 
   return (
     // No thread of its own: the one that runs across the top of this section

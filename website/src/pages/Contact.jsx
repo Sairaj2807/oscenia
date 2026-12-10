@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { CONTACT, SOCIALS } from '../data/site'
+import { dict } from '../i18n/dict'
+import { API_BASE, problemOf } from '../data/api'
 import { useI18n } from '../i18n/LanguageContext'
 import Reveal from '../components/Reveal'
 import Icon from '../components/Icon'
@@ -16,25 +18,41 @@ export default function Contact() {
 function Inquiry() {
   const { t } = useI18n()
   const c = t.contact
-  const [sent, setSent] = useState(false)
+  // idle · sending · sent · failed
+  const [status, setStatus] = useState('idle')
+  const [problem, setProblem] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // No backend yet — hands off to email. Wire to an API/form service later.
-    const data = new FormData(e.currentTarget)
-    const f = c.mailFields
-    const body = [
-      `${f.name}: ${data.get('name') || ''}`,
-      `${f.company}: ${data.get('company') || ''}`,
-      `${f.phone}: ${data.get('phone') || ''}`,
-      `${f.eventType}: ${data.get('eventType') || ''}`,
-      `${f.guests}: ${data.get('guests') || ''}`,
-      `${f.date}: ${data.get('date') || ''}`,
-      '',
-      `${data.get('details') || ''}`,
-    ].join('\n')
-    window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(c.mailSubject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const typeIndex = Number(data.get('eventType'))
+    setStatus('sending')
+    setProblem('')
+    try {
+      const res = await fetch(`${API_BASE}/site/inquiry`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: data.get('name') || '',
+          email: data.get('email') || '',
+          company: data.get('company') || '',
+          phone: data.get('phone') || '',
+          // The team reads these in English whichever language the visitor browsed in.
+          event_type: Number.isInteger(typeIndex) ? dict.en.contact.eventTypes[typeIndex] || '' : '',
+          guests: data.get('guests') || '',
+          event_date: data.get('date') || '',
+          details: data.get('details') || '',
+          website: data.get('website') || '',
+        }),
+      })
+      if (!res.ok) throw new Error(await problemOf(res))
+      form.reset()
+      setStatus('sent')
+    } catch (err) {
+      setProblem(err.message || '')
+      setStatus('failed')
+    }
   }
 
   return (
@@ -75,12 +93,13 @@ function Inquiry() {
         <Reveal delay={120}>
           <form onSubmit={handleSubmit} className="space-y-8">
             <div className="grid gap-8 sm:grid-cols-2">
-              <Field name="name" label={c.labels.name} />
+              <Field name="name" label={c.labels.name} required />
               <Field name="company" label={c.labels.company} />
             </div>
 
             {/* The one thing the client wanted added to this page. */}
             <div className="grid gap-8 sm:grid-cols-2">
+              <Field name="email" label={c.labels.email} type="email" required />
               <Field name="phone" label={c.labels.phone} type="tel" />
             </div>
 
@@ -94,8 +113,8 @@ function Inquiry() {
                 <option value="" disabled>
                   {c.labels.selectPlaceholder}
                 </option>
-                {c.eventTypes.map((tp) => (
-                  <option key={tp} value={tp} className="bg-navy-800">
+                {c.eventTypes.map((tp, i) => (
+                  <option key={tp} value={i} className="bg-navy-800">
                     {tp}
                   </option>
                 ))}
@@ -116,9 +135,30 @@ function Inquiry() {
               />
             </div>
 
-            <button type="submit" className="btn-solid">
-              {sent ? t.common.sendingInquiry : t.common.sendInquiry}
+            {/* A person never sees this field; a script that fills every box does. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-0 w-0 opacity-0"
+            />
+
+            <button type="submit" className="btn-solid" disabled={status === 'sending'}>
+              {status === 'sending' ? t.common.sendingInquiry : t.common.sendInquiry}
             </button>
+            <p role="status" className="min-h-[1.5rem] text-sm">
+              {status === 'sent' && <span className="text-emerald-300">{t.common.inquirySent}</span>}
+              {status === 'failed' && (
+                <span className="text-rose-300">
+                  {problem || t.common.inquiryFailed}{' '}
+                  <a href={`mailto:${CONTACT.email}`} className="underline">
+                    {CONTACT.email}
+                  </a>
+                </span>
+              )}
+            </p>
           </form>
         </Reveal>
       </div>
@@ -130,13 +170,14 @@ function Label({ children }) {
   return <label className="mb-2 block text-xs uppercase tracking-[0.18em] text-white/60">{children}</label>
 }
 
-function Field({ name, label, type = 'text' }) {
+function Field({ name, label, type = 'text', required = false }) {
   return (
     <div>
       <Label>{label}</Label>
       <input
         type={type}
         name={name}
+        required={required}
         className="w-full border-b border-white/20 bg-transparent py-2 text-white outline-none transition-colors focus:border-gold"
       />
     </div>
@@ -171,7 +212,13 @@ function Office() {
           <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="eyebrow mb-3">{t.common.location}</p>
-              <p className="max-w-md text-lg leading-relaxed text-white/75">{CONTACT.address}</p>
+              <address className="max-w-md text-lg not-italic leading-relaxed text-white/75">
+                {CONTACT.addressLines.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </address>
             </div>
             <a
               href={CONTACT.mapUrl}

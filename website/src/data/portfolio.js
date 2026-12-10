@@ -12,6 +12,7 @@ const fromTile = (p) => ({
   type: p.event_type,
   logo: p.logo_url || '',
   img: p.tile_url,
+  video: p.video_url || '',
 })
 
 let listCache = null
@@ -63,6 +64,7 @@ export function useCase(slug) {
           project: {
             ...fromTile(c),
             img: c.hero_url,
+            video: c.video_url || '',
             intro: c.intro,
             body: c.body,
             gallery: c.gallery,
@@ -80,3 +82,31 @@ export function useCase(slug) {
   }, [slug])
   return state
 }
+
+// The Home page's client strip and testimonials come from the same API. Each returns `null` until
+// it has heard back, and `null` again if the API cannot be reached, so the page can keep showing
+// its built-in placeholder content instead of an empty band.
+const cache = {}
+function useSiteList(path) {
+  const [rows, setRows] = useState(() => cache[path] ?? null)
+  useEffect(() => {
+    let live = true
+    fetch(`${API_BASE}/site/${path}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status))
+        return res.json()
+      })
+      .then((data) => {
+        cache[path] = data
+        if (live) setRows(data)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [path])
+  return rows
+}
+
+export const useLogos = () => useSiteList('logos')
+export const useTestimonials = () => useSiteList('testimonials')

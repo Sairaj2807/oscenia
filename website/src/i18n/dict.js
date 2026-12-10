@@ -11,7 +11,9 @@ export const dict = {
       startEvent: 'Start your event',
       exploreMore: 'Explore More',
       sendInquiry: 'Send Inquiry',
-      sendingInquiry: 'Opening your email…',
+      sendingInquiry: 'Sending…',
+      inquirySent: 'Thank you. Your inquiry has been sent. Our team will be in touch shortly.',
+      inquiryFailed: 'We could not send your inquiry. Please try again, or email us directly.',
       location: 'Location',
       brandTag: 'EVENTS',
       close: 'Close',
@@ -44,11 +46,25 @@ export const dict = {
       eyebrow: 'What we direct',
       heading: 'Formats we shape, end to end.',
       items: [
-        { title: 'Corporate Events', desc: 'Internal launches, anniversaries, town halls, leadership moments.' },
-        { title: 'Brand Experiences', desc: 'Product launches, activations, media moments, consumer engagement.' },
-        { title: 'Executive Gatherings', desc: 'Intimate dinners, stakeholder sessions, premium hospitality.' },
-        { title: 'Experience Systems', desc: 'Concept, planning, vendor management, production, and post-event reporting.' },
+        {
+          title: 'Event Management & Production',
+          desc: 'Corporate gatherings, product launches, conferences, gala dinners, award ceremonies, workshops, and tournaments.',
+        },
+        {
+          title: 'Brand Activation & Experiences',
+          desc: 'Booth activations, roadshows, interactive games, product experiences, and community activations.',
+        },
+        {
+          title: 'Creative & Content Production',
+          desc: 'Event visual identities, invitations, signage, social media assets, motion graphics, video editing, and event coverage.',
+        },
+        {
+          title: 'Talent & Entertainment',
+          desc: 'MCs, moderators, hosts, casters, performers, and creators (including talent selection, booking, briefing, and coordination).',
+        },
       ],
+      viewAll: 'View all',
+      noEvents: 'Events coming soon.',
     },
     testimonials: {
       heading: 'Client Testimonials',
@@ -135,6 +151,12 @@ export const dict = {
     },
     services: {
       eyebrow: 'Portfolio & Clients',
+      scrollPrompt: 'Scroll to continue',
+      category: { back: 'All events', empty: 'No events in this category yet.' },
+      playVideo: 'Play video',
+      photoLabel: 'Photo',
+      prev: 'Previous',
+      next: 'Next',
       // The ampersand is set large and gold, so it is split out here.
       heading: ['Corporate Events', 'Product Launches We’ve Directed.'],
       // Case pages. Placeholder copy until each project's write-up arrives;
@@ -153,6 +175,7 @@ export const dict = {
         'Share the shape of the engagement and our directors will return a first read on scope, timeline, and investment within two business days.',
       labels: {
         name: 'Your Name',
+        email: 'Email',
         company: 'Company',
         phone: 'Phone Number',
         eventType: 'Event Type',
@@ -162,12 +185,10 @@ export const dict = {
         more: 'Tell Us More',
       },
       eventTypes: [
-        'Corporate Event',
-        'Brand Experience / Product Launch',
-        'Executive Gathering',
-        'Gala / Award Night',
-        'Conference / Summit',
-        'Other',
+        'Event Management & Production',
+        'Brand Activation & Experiences',
+        'Creative & Content Production',
+        'Talent & Entertainment',
       ],
       mailSubject: 'New event inquiry — Oscenia',
       mailFields: {
@@ -186,7 +207,7 @@ export const dict = {
       contactUs: 'Contact Us',
       whatsapp: 'Whatsapp',
       email: 'Email',
-      copyright: '© 2026 Oscenia Event Atelier',
+      copyright: '© 2026 Oscenia Events',
     },
     notFound: {
       code: '404',
@@ -203,7 +224,9 @@ export const dict = {
       startEvent: 'Mulai Acara Anda',
       exploreMore: 'Selengkapnya',
       sendInquiry: 'Kirim Permintaan',
-      sendingInquiry: 'Membuka email Anda…',
+      sendingInquiry: 'Mengirim…',
+      inquirySent: 'Terima kasih. Permintaan Anda telah terkirim. Tim kami akan segera menghubungi Anda.',
+      inquiryFailed: 'Permintaan Anda tidak dapat dikirim. Silakan coba lagi, atau kirim email langsung kepada kami.',
       location: 'Lokasi',
       brandTag: 'EVENTS',
       close: 'Tutup',
@@ -232,11 +255,25 @@ export const dict = {
       eyebrow: 'Yang Kami Arahkan',
       heading: 'Format yang kami rancang, dari awal hingga akhir.',
       items: [
-        { title: 'Acara Korporat', desc: 'Peluncuran internal, perayaan, town hall, momen kepemimpinan.' },
-        { title: 'Pengalaman Merek', desc: 'Peluncuran produk, aktivasi, momen media, keterlibatan konsumen.' },
-        { title: 'Pertemuan Eksekutif', desc: 'Jamuan makan malam eksklusif, sesi pemangku kepentingan, keramahan premium.' },
-        { title: 'Sistem Pengalaman', desc: 'Konsep, perencanaan, manajemen vendor, produksi, dan pelaporan pasca-acara.' },
+        {
+          title: 'Manajemen & Produksi Acara',
+          desc: 'Pertemuan korporat, peluncuran produk, konferensi, makan malam gala, malam penghargaan, lokakarya, dan turnamen.',
+        },
+        {
+          title: 'Aktivasi Merek & Pengalaman',
+          desc: 'Aktivasi booth, roadshow, permainan interaktif, pengalaman produk, dan aktivasi komunitas.',
+        },
+        {
+          title: 'Produksi Kreatif & Konten',
+          desc: 'Identitas visual acara, undangan, signage, aset media sosial, motion graphics, penyuntingan video, dan liputan acara.',
+        },
+        {
+          title: 'Talenta & Hiburan',
+          desc: 'MC, moderator, pembawa acara, caster, performer, dan kreator (termasuk pemilihan, pemesanan, briefing, dan koordinasi talenta).',
+        },
       ],
+      viewAll: 'Lihat semua',
+      noEvents: 'Acara segera hadir.',
     },
     testimonials: {
       heading: 'Testimoni Klien',
@@ -322,6 +359,12 @@ export const dict = {
     },
     services: {
       eyebrow: 'Portofolio & Klien',
+      scrollPrompt: 'Gulir untuk melanjutkan',
+      category: { back: 'Semua acara', empty: 'Belum ada acara dalam kategori ini.' },
+      playVideo: 'Putar video',
+      photoLabel: 'Foto',
+      prev: 'Sebelumnya',
+      next: 'Berikutnya',
       heading: ['Acara Korporat', 'Peluncuran Produk yang Telah Kami Arahkan.'],
       caseStudy: {
         intro: 'Pengantar / penjelasan singkat tentang acara dan juga dampak dari acara tersebut.',
@@ -337,6 +380,7 @@ export const dict = {
         'Bagikan gambaran kerja samanya dan direktur kami akan memberikan penilaian awal mengenai ruang lingkup, linimasa, dan investasi dalam dua hari kerja.',
       labels: {
         name: 'Nama Anda',
+        email: 'Email',
         company: 'Perusahaan',
         phone: 'Nomor Telepon',
         eventType: 'Jenis Acara',
@@ -346,12 +390,10 @@ export const dict = {
         more: 'Ceritakan Lebih Lanjut',
       },
       eventTypes: [
-        'Acara Korporat',
-        'Pengalaman Merek / Peluncuran Produk',
-        'Pertemuan Eksekutif',
-        'Gala / Malam Penghargaan',
-        'Konferensi / Summit',
-        'Lainnya',
+        'Manajemen & Produksi Acara',
+        'Aktivasi Merek & Pengalaman',
+        'Produksi Kreatif & Konten',
+        'Talenta & Hiburan',
       ],
       mailSubject: 'Permintaan acara baru — Oscenia',
       mailFields: {
@@ -370,7 +412,7 @@ export const dict = {
       contactUs: 'Kontak',
       whatsapp: 'Whatsapp',
       email: 'Email',
-      copyright: '© 2026 Oscenia Event Atelier',
+      copyright: '© 2026 Oscenia Events',
     },
     notFound: {
       code: '404',

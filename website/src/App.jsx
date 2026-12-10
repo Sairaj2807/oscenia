@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Services from './pages/Services'
 import ServiceCase from './pages/ServiceCase'
+import Category from './pages/Category'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
 
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:slug" element={<ServiceCase />} />
+          <Route path="/categories/:category" element={<Category />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>

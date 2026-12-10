@@ -3,6 +3,7 @@ import { dict } from '../../i18n/dict'
 import { EVENT_RADIUS } from '../../data/site'
 import { adminApi } from './adminApi'
 import ImageField from './ImageField'
+import VideoField from './VideoField'
 
 const TYPES = dict.en.contact.eventTypes
 const FIELD = 'w-full rounded-lg border border-white/15 bg-navy-800 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-gold focus:outline-none'
@@ -14,7 +15,7 @@ const asImage = (key, url) => (key ? { key, url } : null)
 
 function blank() {
   return {
-    client: '', slug: '', slugTouched: false, eventType: 0, logo: null, tile: null, hero: null,
+    client: '', slug: '', slugTouched: false, eventType: 0, logo: null, tile: null, hero: null, video: null,
     introEn: '', bodyEn: '', introId: '', bodyId: '', published: true, gallery: [],
   }
 }
@@ -23,7 +24,7 @@ function fromProject(p) {
   return {
     client: p.client, slug: p.slug, slugTouched: true, eventType: p.event_type,
     logo: asImage(p.logo_key, p.logo_url), tile: asImage(p.tile_key, p.tile_url),
-    hero: asImage(p.hero_key, p.hero_url),
+    hero: asImage(p.hero_key, p.hero_url), video: asImage(p.video_key, p.video_url),
     introEn: p.intro_en, bodyEn: p.body_en, introId: p.intro_id, bodyId: p.body_id,
     published: p.published, gallery: p.gallery.map((g) => ({ key: g.key, url: g.url })),
   }
@@ -157,7 +158,7 @@ export default function ProjectEditor({ project, onSaved, onCancel }) {
     setError('')
     const body = {
       slug: form.slug, client: form.client.trim(), event_type: Number(form.eventType),
-      logo_key: form.logo?.key ?? null, tile_key: form.tile.key, hero_key: form.hero?.key ?? null,
+      logo_key: form.logo?.key ?? null, tile_key: form.tile.key, hero_key: form.hero?.key ?? null, video_key: form.video?.key ?? null,
       intro_en: form.introEn, body_en: form.bodyEn, intro_id: form.introId, body_id: form.bodyId,
       published: form.published, gallery: form.gallery.map((g) => g.key),
     }
@@ -208,6 +209,12 @@ export default function ProjectEditor({ project, onSaved, onCancel }) {
           <ImageField label="Tile image" hint="Shown on the Services page. Required." value={form.tile} onChange={(v) => set({ tile: v })} />
           <ImageField label="Hero image" hint="Top of the case page. Uses the tile image if empty." optional value={form.hero} onChange={(v) => set({ hero: v })} />
         </div>
+        <VideoField
+          label="Video"
+          hint="Plays silently when a visitor hovers over the tile, and with controls on the case page. H.264 MP4 or WebM, up to 100 MB. A short clip (10–20 MB) loads fastest."
+          value={form.video}
+          onChange={(v) => set({ video: v })}
+        />
         <ImageField label="Logo" hint="Shown in the gold circle. PNG or WebP, transparent background." kind="logo" optional value={form.logo} onChange={(v) => set({ logo: v })} />
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -233,7 +240,7 @@ export default function ProjectEditor({ project, onSaved, onCancel }) {
 
         <div>
           <p className="mb-1 text-sm font-medium text-white/90">Photos from the event</p>
-          <p className="mb-3 text-xs text-white/50">The strip that runs across the case page. Order them with the arrows.</p>
+          <p className="mb-3 text-xs text-white/50">Photos only (the video goes in its own slot above). They show as a grid on the case page and open larger when clicked. Order them with the arrows.</p>
           <ul className="flex flex-wrap gap-3">
             {form.gallery.map((g, i) => (
               <li key={g.key + i} className="w-36">
