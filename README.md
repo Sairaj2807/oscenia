@@ -1,6 +1,6 @@
 # Oscenia
 
-**Oscenia Events** (Jakarta · Bali · Singapore): the marketing website and the ERP, in one
+**Oscenia Events** (Jakarta · Surabaya · Bali): the marketing website and the ERP, in one
 repository, deployed together on one VPS.
 
 | Path | What it is |

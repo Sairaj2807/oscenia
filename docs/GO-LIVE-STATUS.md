@@ -11,9 +11,9 @@
 | Live release (static files) | `/var/www/oscenia/releases/20261210-230301` (previous: `20261209-104225`) |
 | Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
-| Website admin | `/admin`, separate accounts. One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
-| Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
-| Code | Work is on local branches `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` (a chain, each on top of the last). **Not on GitHub**: pushing fails with HTTP 403 for the account in use, so GitHub `main` is behind production. Until that is fixed, the only copies of this code are the local clone (kept at `C:\Oscenia-monorepo`) and what is deployed on the server |
+| Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
+| Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`, `pre-pdf-website-changes-20261210-230132`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
+| Code | Work is on local branches `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes` (a chain, each on top of the last; the last is what is live). **Not on GitHub**: pushing fails with HTTP 403 for the account in use, so GitHub `main` is behind production. Until that is fixed, the only copies of this code are the local clone (on the 10 Dec machine: `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`) and what is deployed on the server |
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
@@ -122,8 +122,8 @@ previous backend in `/srv/oscenia/erp-backend.prev`, ERP release `20261208-10440
 
 `/admin` on the public site edits the Services portfolio (tiles and case pages, English and
 Indonesian text, images, order, hide/delete). Separate sign-in from the ERP; first admin
-`madocks.ai@gmail.com`. Migration `x2a5c7e9f041`; DB backup `pre-site-admin-20261209-104110`.
-Full guide: [Website-Admin-Guide.md](Website-Admin-Guide.md).
+`madocks.ai@gmail.com`. Migration `x2a5c7e9f041`; DB backup `pre-site-admin-20261209-104110`. Extended on 10 Dec 2026
+with client logos, testimonials and event videos (see the section above). Full guide: [Website-Admin-Guide.md](Website-Admin-Guide.md).
 
 ## How it was verified
 
@@ -153,7 +153,8 @@ rerun after the last frontend-only fixes (they did not touch the backend).
 | **SSH access** | By root password, which was shared in chat. SSH keys with a non-root deploy user, and a rotated password, are still advised (the owner chose to defer) |
 | **CEO in the workspace/chat** | The CEO has no workspace role, so Team Chat answers 403 ("not in the workspace yet"). Add one if the CEO should use chat and tasks |
 | **Users** | Only the CEO exists. Create the team from the Users screen |
-| **Sending** | WhatsApp, email and push are not built. Invitations, reminders, greetings and campaigns record intent and send nothing |
+| **Sending** | Only the website's Start Your Event form sends email (SMTP, to three staff addresses). WhatsApp, ERP email and push are not built. Invitations, reminders, greetings and campaigns record intent and send nothing |
+| **Website mail secret** | The Gmail app password for the inquiry email was shared in chat on 10 Dec 2026: rotate it, then update the four `SMTP_` lines in `/srv/oscenia/api.env` and restart `oscenia-api` |
 | **Reminders and broadcasts** | 8 of 48 event actions are not on the server (add/update/remove/send reminder, send/cancel/retry broadcast) |
 | **Other unwired** | Logging an unplanned cost (budgets have no screen), some MoU template editing actions, Google Calendar sign-in, live calls (audio/video/screen share) |
 | **Monitoring** | Only `/health`. No uptime alerts, log shipping or error tracking |

@@ -24,7 +24,7 @@ backend) and the VPS deployment. The repo root is this folder (`Oscenia-website-
 
 | Path | What it is | In git? |
 |---|---|---|
-| `website/` | Marketing site: React 19 + Vite + Tailwind 3. Pages in `src/pages`, components in `src/components`, copy in `src/i18n/dict.js` (EN/ID), data in `src/data/site.js`, served assets in `public/` | Yes |
+| `website/` | Marketing site: React 19 + Vite + Tailwind 3. Pages in `src/pages`, components in `src/components`, copy in `src/i18n/dict.js` (EN/ID), data in `src/data/site.js`, served assets in `public/`. Services events, client logos and testimonials are edited in `/admin` and read from the API; the four event categories drive Home, `/categories/<slug>` and the forms | Yes |
 | `website/brand-assets/` | Delivered brand pack and designer files. Source material, not served. `brand-assets/README.md` maps every file in `public/` back to its source | No (ignored) |
 | `erp-frontend/` | ERP single-page app: React 19 + Vite + zustand. Built with `base: '/erp/'` | Yes |
 | `erp-backend/` | ERP API: FastAPI, async SQLAlchemy, Alembic, PostgreSQL 16 | Yes |
@@ -85,12 +85,14 @@ left), the matching section of `deploy/vps/README.md` if production changed, and
 - Commands, from `website/`: `npm run dev`, `npx vite build`, `npx oxlint src`,
   `npx vite preview --port 4317 --strictPort`.
 - Every fresh page load plays the intro and then redirects to `/`. To test another page, open
-  `/`, press Escape, then click the nav link.
+  `/`, press Escape (repeat until the intro is gone), then click the nav link.
+- The Start Your Event form mails the client's staff on the live site: never submit it there to test. Mail settings
+  (`SMTP_*`) live only in `/srv/oscenia/api.env`.
 - Videos are encoded for quality: H.264 CRF 18, full source resolution and length. Exception:
   `public/about/fabric-blue.mp4` uses a keyframe every 10 frames so the About hero can scrub it
   backward. Re-encoding is documented in `brand-assets/README.md`.
-- Client names and logos are placeholders ("Brand A–F", blank client strip) until the client
-  confirms them. Don't add real brand names.
+- Client names and logos are placeholders ("Brand A–F", empty client strip) until the client
+  confirms them; the real ones are entered in `/admin`, not in code. Don't add real brand names.
 - Respect `prefers-reduced-motion` in every animation, as the existing code does.
 
 ## Working on the ERP

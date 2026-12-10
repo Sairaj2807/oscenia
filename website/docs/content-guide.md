@@ -26,7 +26,7 @@ Almost every content change is an edit to one of these two files. You rarely nee
 | `intro` | Intro overlay: "click logo to start", "Skip" |
 | `hero` | Home hero: `headline` (the sentence as fragments), `tagline` (the same sentence as plain text), `subline` |
 | `direct` | Home "What we direct": eyebrow, heading, the four format `items` (title + hover description) |
-| `testimonials` | Home carousel: heading and `items` (quote + author) |
+| `testimonials` | Home carousel: heading, and the built-in `items` (quote + author) shown only until the admin's testimonials load. The real ones are edited in `/admin` |
 | `about` | Everything on About |
 | `services` | Services header, the nine `portfolio` titles, `featured`, `caseStudy` labels |
 | `contact` | Contact page, form labels, `eventTypes`, the email template (`mailSubject`, `mailFields`), `office` |
@@ -54,9 +54,9 @@ Some lists in `dict.js` pair **by index** with data in `site.js`. Keep them the 
 |---|---|---|
 | `services.portfolio[i]` (titles) | `PORTFOLIO[i]` | Title *i* belongs to project *i* |
 | `direct.items[i]` | `FORMAT_IMAGES[i]` | Card *i* uses image *i* |
-| `contact.eventTypes[n]` | `PORTFOLIO[i].type` | `type: 1` means `eventTypes[1]` ("Brand Experience / Product Launch") |
+| `contact.eventTypes[n]` | `PORTFOLIO[i].type` | `type: 1` means `eventTypes[1]` ("Brand Activation & Experiences") |
 
-`eventTypes` is also the Contact form's dropdown, so reordering it changes both the form and every portfolio badge. **Add new types at the end.**
+`eventTypes` holds the **four event categories** (Event Management & Production · Brand Activation & Experiences · Creative & Content Production · Talent & Entertainment). It is also the Contact form's dropdown, the admin's category dropdown, the Home cards (`direct.items` has the same four in the same order) and the category pages (`CATEGORIES` in `site.js`, same order). Projects store the index, so **never reorder or remove one**; a fifth category needs a new entry in all of those places and a database change.
 
 ### 1.4 The hero sentence
 
@@ -94,10 +94,10 @@ All in `CONTACT`, `SOCIALS` and `FOLLOW` in `site.js`.
 |---|---|---|
 | `CONTACT.phone` | `+62 821-3330-2776` | Footer, Contact page |
 | `CONTACT.whatsapp` | `https://wa.me/6282133302776` | Header drawer, floating bead |
-| `CONTACT.email` | `osceniaevents@gmail.com` | Footer, Contact page, form destination |
-| `CONTACT.address` / `mapUrl` / `mapEmbedUrl` | Jl. Jenderal Sudirman No.45–46, Jakarta Selatan | Contact "Our Office" |
-| `CONTACT.locations` | `Jakarta · Bali · Singapore` | Footer legal line |
-| `SOCIALS` | Instagram, TikTok, LinkedIn, WhatsApp | Contact page circles |
+| `CONTACT.email` | `official@osceniaevents.com` | Footer, Contact page, and the fallback address shown if the form fails (the form's recipients are set on the server, `INQUIRY_TO`) |
+| `CONTACT.addressLines` / `mapUrl` / `mapEmbedUrl` | Sampoerna Strategic Square, 25th Floor · Jl. Jend. Sudirman Kav. 45 · Jakarta Selatan 12930 | Contact "Our Office" |
+| `CONTACT.locations` | `Jakarta · Surabaya · Bali` | Footer legal line |
+| `SOCIALS`, `FOLLOW` | Instagram and TikTok point at Oscenia's real profiles; LinkedIn is still the generic site | Contact page circles, footer |
 | `FOLLOW` | Instagram, Tiktok, LinkedIn | Footer "Follow Along" |
 
 **Changing the WhatsApp number:** update `phone` (the display format) **and** every `wa.me` link. A `wa.me` link takes the country code and number as digits only: `+62 821-3330-2776` → `https://wa.me/6282133302776`. It appears in `CONTACT.whatsapp` and in the WhatsApp entry of `SOCIALS`.
@@ -125,7 +125,7 @@ Everything the site serves lives in **`public/`** and is referenced by a path st
 
 | Slot | Set in | Format | Aspect / size |
 |---|---|---|---|
-| Client logos (hero strip) | `CLIENTS[i].logo` | SVG, or PNG with transparency; **dark** artwork (it sits on paper) | Any width; rendered 32–40px tall |
+| Client logos (hero strip) | **Website admin → Client logos** (`CLIENTS[i].logo` in `site.js` is only the empty placeholder) | SVG, or PNG with transparency; **dark** artwork (it sits on paper) | Any width; rendered 32–40px tall |
 | Format cards | `FORMAT_IMAGES` | WebP | **3:2**, ~1600px wide |
 | Portfolio tile | `PORTFOLIO[i].img` | JPG / WebP | **4:3** |
 | Portfolio client mark | `PORTFOLIO[i].logo` | SVG, **light/white** artwork (it sits on the photo) | Rendered 24–28px tall |

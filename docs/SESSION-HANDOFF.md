@@ -1,6 +1,6 @@
 # Session handoff
 
-> **Start here (updated 9 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
+> **Start here (updated 10 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
 > points to are the memory. Read in this order: this page, [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) (what is live
 > and open), [DEPLOY-RUNBOOK](./DEPLOY-RUNBOOK.md) (how to ship and roll back), then the feature page you need.
 
@@ -11,17 +11,19 @@ Oscenia: an events company. One monorepo holds the marketing website (`website/`
 in chat and shares server credentials per task.
 
 ## Where the working copy is
-`C:\Oscenia-monorepo` is the full git clone with all the December work. The older folders under
+The full git clone with all the December work was at `C:\Oscenia-monorepo`; on the machine used on 10 Dec 2026 it is
+`C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`. (Check which one exists; the folder holding the client
+documents is the older workspace, `...\Master\Oscenia-website-and-ERP-main`.) The older folders under
 `C:\Oscenia-website-and-ERP-main` (`oscenia-web/`, `erp-prototype/`) are the pre-monorepo layout and are stale;
 do not deploy from them. A `.git` at that workspace root must not be committed or pushed from.
 
 ## Branch and GitHub state
 - GitHub `Sairaj2807/oscenia` `main` = the monorepo as of 21 Oct 2026. Production is ahead of it.
 - Local branch chain, each on top of the last: `feature/role-permissions` > `feature/role-rename` >
-  `feature/site-admin` (the live code, HEAD). **Not pushed**: `git push` fails with HTTP 403 for the account on
+  `feature/site-admin` > `feature/pdf-website-changes` (the live code, HEAD). **Not pushed**: `git push` fails with HTTP 403 for the account on
   this machine (the account needs write access to the repo, or a token with it). Until the owner fixes that,
-  keep `C:\Oscenia-monorepo` safe: it and the server are the only copies. Once it pushes: open a PR from
-  `feature/site-admin` into `main`; never force-push.
+  keep the local clone safe: it and the server are the only copies. Once it pushes: open a PR from
+  `feature/pdf-website-changes` into `main`; never force-push.
 
 ## Features shipped in Dec 2026 (details in the linked docs)
 | Date | What | Doc |
@@ -29,6 +31,7 @@ do not deploy from them. A `.git` at that workspace root must not be committed o
 | 7 Dec | CEO can choose which screens each role sees | [Roles-and-Permissions](./Roles-and-Permissions.md) |
 | 8 Dec | Six roles; Warehouse merged into Operation & Finance; Experience Design & Editing added | same |
 | 9 Dec | Website admin `/admin` for the Services portfolio | [Website-Admin-Guide](./Website-Admin-Guide.md) |
+| 10 Dec | The client's website PDF: four event categories (Home cards link to `/categories/<slug>`), editable client logos and testimonials, event videos, photo lightbox, scroll prompt, new contact details, and the inquiry form that now saves and emails to three addresses | same, and [CHANGELOG](./CHANGELOG.md) |
 Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP).
 PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`.
 
@@ -48,6 +51,14 @@ PDFs of the guides are generated from these markdown files with `docs/build-pdfs
 - The website plays an intro on every fresh load and redirects to `/`; to test another route open `/`, press
   Escape, click the nav link. Public portfolio data is browser-cached for ~20 s.
 - A new role needs a Postgres enum migration and updates in both `rbac.py` and `roles.js`.
+- The four event categories are an index into one list used in many places (`contact.eventTypes`, `direct.items`,
+  `CATEGORIES`, a project's `event_type`, and `EVENT_TYPES` in `site/router.py`). Never reorder them; adding a
+  fifth means touching all of those. See `website/docs/content-guide.md`.
+- The Start Your Event form only sends email if `SMTP_*` are set in `/srv/oscenia/api.env`; otherwise it still saves
+  to `site_inquiries`. Do not test the live form casually: it mails the client's staff. Test the SMTP login with the
+  app's own mail code and `INQUIRY_TO` set to your own address (see the runbook).
+- Deploying with only the root password (no SSH keys): `deploy/vps/ssh-run.py`, not the scripts that call `ssh`.
+  On Windows, `tar` needs `--force-local` for a `C:/...` path.
 
 ---
 

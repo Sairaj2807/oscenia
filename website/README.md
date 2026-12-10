@@ -42,7 +42,9 @@ npm run lint      # oxlint
 | (first load) | **Intro:** gold logo on navy velvet → click → the logo zooms into the screen → company showreel with sound → site |
 | `/` | Hero sentence over a slowly zooming table photo, client strip · "What we direct" with four tossed-in format cards and a scroll-drawn golden thread · rotating testimonials · closing film with the footer on it |
 | `/about` | Name meaning · three self-opening "Scale / Flow / Memory" circles · Vision · Why Oscenia · Our Value |
-| `/services` | Portfolio grid (greyscale → colour on hover, opens a case-study dialog) · featured project |
+| `/services` | Curtain stage with a scroll prompt · event grid (greyscale → colour on hover; tiles with a video play it on hover) |
+| `/services/:slug` | One event: hero or video player, write-up, photo grid with a lightbox |
+| `/categories/:category` | The Services page filtered to one of the four event categories |
 | `/contact` | Enquiry form (opens the visitor's email app) · dark-themed office map |
 
 On every page: a transparent header with an EN/ID toggle, a gold water ripple that follows the mouse, and a floating liquid-glass WhatsApp button.

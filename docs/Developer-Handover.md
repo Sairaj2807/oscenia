@@ -11,7 +11,7 @@ Written 5 Oct 2026 from the code on branch `feature/pm-events-prototype` (commit
 
 ## 1. Purpose and status
 
-**What the product is.** An operating system for **Oscenia Events**, an event-management company in Jakarta, Bali and Singapore. It has four areas:
+**What the product is.** An operating system for **Oscenia Events**, an event-management company in Jakarta, Surabaya and Bali. It has four areas:
 
 | Area | What it covers |
 |---|---|

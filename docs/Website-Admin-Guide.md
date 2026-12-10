@@ -54,13 +54,15 @@ real names and logos.
 ## For the developer / operator
 
 **Parts**
-- Backend `erp-backend/app/domain/site/` (`models.py`, `auth.py`, `router.py`, `cli.py`); migration
+- Backend `erp-backend/app/domain/site/` (`models.py`, `auth.py`, `router.py`, `mail.py`, `cli.py`); migration
   `x2a5c7e9f041_site_admin_portfolio.py` creates `site_admins`, `portfolio_projects`,
-  `portfolio_images` and seeds the six starting projects.
-- Frontend `website/src/pages/admin/` (lazy-loaded; `/admin` renders without the intro or layout) and
-  `website/src/data/portfolio.js`. Services pages read the API and fall back to the static list in
+  `portfolio_images` and seeds the six starting projects; `y3b6d8f0a152_site_categories_logos_testimonials_inquiries.py`
+  moves projects to the four categories and adds `video_key`, `client_logos`, `testimonials` and `site_inquiries`.
+- Frontend `website/src/pages/admin/` (lazy-loaded; `/admin` renders without the intro or layout; `SiteContent.jsx` is
+  the logos and testimonials tabs, `VideoField.jsx` the video upload) and `website/src/data/portfolio.js`
+  (`usePortfolio`, `useLogos`, `useTestimonials`). Services pages read the API and fall back to the static list in
   `src/data/site.js` if the API is unreachable.
-- Tests: `erp-backend/tests/test_site_admin.py`.
+- Tests: `erp-backend/tests/test_site_admin.py`, `erp-backend/tests/test_site_content.py`.
 
 **API**
 - Public: `GET /api/v1/site/portfolio`, `/site/portfolio/{slug}` (published only, cached 20 s),

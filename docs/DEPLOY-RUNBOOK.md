@@ -49,6 +49,23 @@ chat, used for the task, and never written to a file.
    `/etc/nginx/sites-enabled/osceniaevents`). `/admin` needed no Nginx change: it falls to `index.html`.
 7. **Verify live** (see below), then add an entry to `docs/CHANGELOG.md` and update `docs/GO-LIVE-STATUS.md`.
 
+## Deploying with only the root password (no SSH keys)
+`update-api.sh`, `ship-static.sh` and `backup-db.sh` call plain `ssh`, which needs a key. With only the password, do
+the same steps through `deploy/vps/ssh-run.py` (needs `pip install paramiko`; password only in `VPS_PW`, with
+`MSYS_NO_PATHCONV=1` in Git Bash). This is how the 10 Dec 2026 release went out:
+1. Backup: run the body of `backup-db.sh` as one `ssh-run.py "bash -s <<'EOS' ... EOS"` command.
+2. Backend: `git archive --format=tar.gz HEAD erp-backend > erp-backend.tgz`; `ssh-run.py --put` it to `/root/`; then
+   run the `REMOTE` block of `update-api.sh`. If the release adds settings (e.g. `SMTP_*`), append them to
+   `/srv/oscenia/api.env` first, **before** the restart, and keep it mode 600.
+3. Website only: `npx vite build` in `website/`; pack **only `index.html` and `assets/`** if `public/` did not change
+   (`tar --force-local -czf x.tgz index.html assets`, run from `dist/`; the full `dist` is ~130 MB of video);
+   upload; on the server `cp -a` the current release to a new timestamped folder, delete its `assets/` and
+   `index.html`, unpack over it, check `index.html`, `assets/` and `erp/` exist, then repoint the `site` symlink.
+4. Verify with `deploy/vps/smoke-test.sh` and a browser pass, then delete the uploaded tarballs from `/root/`.
+5. **Testing outgoing mail without mailing anyone:** on the server run the app's own `mail.send_inquiry` through
+   `systemd-run ... -p EnvironmentFile=/srv/oscenia/api.env -p Environment=INQUIRY_TO=<your own address>`. Do not submit the live
+   form to test it: it mails the real recipients.
+
 ## The build trap (caused the 8 Dec 2026 outage)
 The ERP must be built with `VITE_API_URL=/api/v1`. Without it the bundle calls `http://localhost:8000` and
 every login shows "Cannot reach the server". In Git Bash on Windows the value `/api/v1` is also silently

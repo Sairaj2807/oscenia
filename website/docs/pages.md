@@ -7,9 +7,11 @@ Every route on the site, section by section: what it shows, where its content co
 | (every route, first load) | `components/Intro.jsx` | Intro overlay: splash → logo zoom → showreel |
 | `/` | `src/pages/Home.jsx` | Hero film + client strip · What we direct · Testimonials · Closing film + footer |
 | `/about` | `src/pages/About.jsx` | About intro · Name meaning · What Oscenia stands for · Vision · Why Oscenia · Our Value |
-| `/services` | `src/pages/Services.jsx` | Header · Portfolio grid (+ case-study dialog) · Featured project |
+| `/services` | `src/pages/Services.jsx` | Curtain stage (with a "Scroll to continue" prompt) · Heading · Event grid |
+| `/services/:slug` | `src/pages/ServiceCase.jsx` | One event: hero (or video player) · write-up · photo grid with a lightbox |
+| `/categories/:category` | `src/pages/Category.jsx` | The Services page showing only one of the four event categories (`CATEGORIES` in `data/site.js`) |
 | `/contact` | `src/pages/Contact.jsx` | Inquiry form · Our Office (map) |
-| `/admin` | `src/pages/admin/AdminApp.jsx` | Website admin for the Services portfolio (see [Website-Admin-Guide](../../docs/Website-Admin-Guide.md)) |
+| `/admin` | `src/pages/admin/AdminApp.jsx` | Website admin: Services projects, client logos, testimonials (see [Website-Admin-Guide](../../docs/Website-Admin-Guide.md)) |
 | any other path | `src/pages/NotFound.jsx` | 404 |
 
 Every route shares the shell from `Layout.jsx`: the navy background, the cursor ripple, the fixed header, the floating WhatsApp bead and the footer. Home places its footer itself, on top of the closing film.
@@ -46,7 +48,7 @@ The home page is a sequence of full-screen scenes rather than a document: film, 
 - **Headline:** the brand sentence *"Strategic events & immersive experiences that transform business objectives into memorable human moments."* is set as ten differently sized fragments across three lines (`KineticHeadline`). Fragments land one at a time, 380ms apart, **starting only when the intro has finished**. Screen readers get the sentence once, as plain text.
 - **Call to action:** "Start your event" in liquid glass (`GlassCTA` → `/contact`), fading in 500ms before the last headline word lands.
 - **Subline:** *"The Company Behind Our Success"*, italic serif, `white/80`.
-- **Client strip:** a band of warm paper crossing the film, with client names scrolling continuously every 38s. Client names are pending confirmation, so the seven slots are currently blank placeholders that keep the band's spacing and animation. Once confirmed, add each company's name and logo in `src/data/site.js` with the same styling and animation. Names render in the brand serif until logo files are supplied.
+- **Client strip:** a band of warm paper crossing the film, with client logos scrolling continuously every 38s. The logos come from the website admin (**Client logos** tab, `GET /api/v1/site/logos`). Until at least one is added, or if the API cannot be reached, the seven blank placeholder slots in `src/data/site.js` (`CLIENTS`) keep the band's spacing and animation. A short list is repeated so the loop never shows a gap.
 - A 45vh spacer after the strip gives the film a long fade before the page turns black.
 
 ### 2. What we direct (`Formats`)
@@ -55,7 +57,9 @@ The home page is a sequence of full-screen scenes rather than a document: film, 
 
 - **Film band:** 62svh tall on phones, 78svh from 640px, with the champagne film (lazy-loaded) under a 25% black veil. The eyebrow *"What we direct"* and heading *"Formats we shape, end to end."* sit bottom-left and slide up.
 - **Four format cards** in a 2×2 grid (max 1312px, 48px gutter), with the right column 28px lower:
-  1. Corporate Events · 2. Brand Experiences · 3. Executive Gatherings · 4. Experience Systems
+  1. Event Management & Production · 2. Brand Activation & Experiences · 3. Creative & Content Production · 4. Talent & Entertainment
+
+  These are the four event categories (`CATEGORIES`, in the same order as `t.contact.eventTypes` and `t.direct.items`). Each card links to its category page, `/categories/<slug>`. Under each caption sit **chips for every Services event in that category** (from the same data as the Services page, so an event added, edited, hidden or recategorised in the admin appears here within about 20 seconds) and a "View all →" link. A category with no events says "Events coming soon." The descriptions show on hover, and always on touch screens.
 
   Each is a 3:2 photo with a large serif caption beneath. The left cards title from the left; the right cards title from the right.
   - **Entrance, the "toss":** each photo is thrown onto the table from just off its own side of the screen, tilted, and lands flat after 2.27s. The caption slides in separately and rises into place. On phones it's a shorter, gentler toss.
@@ -65,17 +69,17 @@ The home page is a sequence of full-screen scenes rather than a document: film, 
   1. out of the film's left edge, diagonally through the heading;
   2. a wide shallow U, up the right side and a loop over the top;
   3. down through "end." and across the gutter, in under the **Brand Experiences** photo;
-  4. out below its caption at 45°, across the gap between rows, in under the **Experience Systems** photo;
-  5. out below "Experience Systems", round a teardrop loop, and off the right edge above the testimonials.
+  4. out below its caption at 45°, across the gap between rows, in under the **Talent & Entertainment** photo;
+  5. out below "Talent & Entertainment", round a teardrop loop, and off the right edge above the testimonials.
 
   It's hidden below 640px. Geometry and timing are in `data/formatsMotion.js`; the full description is in [animation.md §5](../animation.md).
 
 ### 3. Client Testimonials (`Testimonials`)
 
-**Content:** `t.testimonials` · **Background:** `.bg-abyss`
+**Content:** the admin's testimonials (`GET /api/v1/site/testimonials`, **Testimonials** tab), falling back to `t.testimonials` while loading or if the API is down; hidden if the admin removes them all · **Background:** `.bg-abyss`
 
 - **Layout:** centred heading, then a near-black lozenge card (max 656px) between two small white dots, which are the previous and next controls (44px hit areas).
-- **Card:** the quote in sans, `white/95`, then *— Company Name* in spaced uppercase. A blurred band of gold light drifts slowly back and forth across it (9s each way).
+- **Card:** the quote in sans, `white/95`, then *— <company name>* in spaced uppercase. A blurred band of gold light drifts slowly back and forth across it (9s each way).
 - **Carousel:** advances **every 4 seconds**. The new quote fades in over 1.2s. It pauses while the pointer is over it or a control has focus, and doesn't auto-advance under reduced motion.
 - The thread's tail crosses the top-right of this section.
 
@@ -103,32 +107,35 @@ The home page is a sequence of full-screen scenes rather than a document: film, 
 
 ---
 
-## Services (`/services`)
+## Services (`/services`) and category pages (`/categories/:category`)
 
-**Content:** `t.services` · **Data:** `PORTFOLIO`, `FEATURED_GALLERY`, `EXPLORE_MORE_*`
+**Content:** `t.services` · **Data:** `usePortfolio()` (`GET /api/v1/site/portfolio`; the static `PORTFOLIO` in `data/site.js` is only the fallback if the API cannot be reached)
 
-### 1. Header
-Eyebrow *"Portfolio & Clients"* and the heading *"Corporate events and product launches we've directed."* in `gold-light`.
+### 1. Curtain stage
+A pinned 200vh stage: the bead curtain, then the photographed curtains draw back onto navy velvet. A **"Scroll to continue"** prompt with a bouncing chevron sits at the bottom centre and fades out as soon as the visitor scrolls (the bounce is off under reduced motion).
 
-### 2. Portfolio grid
-Nine project tiles, two columns on phones and three from 768px:
+### 2. Heading and event grid
+Eyebrow *"Portfolio & Clients"* and the heading, then the events as a grid (two columns on phones, three from 768px) that gathers from a scatter as it scrolls in.
 
-- **Tile:** a 4:3 photo, **greyscale under a 45% navy veil at rest**, with the client mark bottom-right. Below it, reserved space holds the project title and an event-type tag in `gold-light` uppercase.
-- **Hover or focus:** colour returns, the veil lifts, the photo zooms 1.04×, the border warms to gold and the title and tag rise in.
-- **Touch devices** (no hover): tiles are always in colour with titles shown.
-- **Click:** opens the **case-study dialog** (`CaseStudy`). It's a full-screen navy overlay with the project's hero image and title, its event type as a gold pill, a description, a six-image "From the event" gallery and a "Start your event" pill. It closes on "Close", a click on the backdrop, or Escape, and locks page scrolling while open.
-- **"Explore More"** only appears once `PORTFOLIO` holds at least 12 projects **and** `EXPLORE_MORE_TO` names a destination. Both are unset today, so it's hidden.
+- **Tile:** a 783:498 photo, **greyscale at rest**, colour on hover, with the brand, the category and the gold logo badge. Touch devices always show colour and captions.
+- **Video preview:** a tile whose event has a video plays it, **muted and looping, while hovered or focused**, and rewinds when the pointer leaves. Nothing downloads until then (`preload="none"`), and it does not play under reduced motion.
+- **Click:** opens the event's case page.
 
-> The nine projects (Lamborghini, Coca-Cola, Meta, Netflix, Unilever, TikTok, Google, H&M and one Oscenia team shoot) are **placeholders**: stock crops and Oscenia's own monogram standing in for client logos.
+On a **category page** (`/categories/<slug>`) the same stage and grid appear, but the heading is the category's name with its description, a "← All events" link, and only that category's events. An empty category says so; an unknown slug is the 404 page.
 
-### 3. Featured project
-A 60vh image with its title bottom-left (*Lamborghini Car Launch*), an italic centred description, a six-image gallery and a "Start your event" pill. Images are placeholders until `FEATURED_GALLERY` is filled.
+### 3. Case page (`/services/:slug`)
+- **Hero:** the event's hero image with the brand, category and logo badge. If the event has a **video**, a play button sits over the hero; pressing it turns the hero into the player with the browser's own play/pause, volume and full-screen controls.
+- **Write-up:** the introduction and full story in the visitor's language.
+- **Photos:** **photos only**, as a grid (two columns on phones, three from 768px). Each photo opens in a **lightbox** at full size: Escape or the backdrop closes it, the arrow keys or buttons move between photos, and focus returns to the photo that opened it.
+- A "Back" button returns to the grid.
+
+All of this (tiles, video, logo, category, text in both languages, photos, order, hiding) is edited in the website admin; see the [Website-Admin-Guide](../../docs/Website-Admin-Guide.md).
 
 ---
 
 ## Contact (`/contact`)
 
-**Content:** `t.contact` · **Data:** `CONTACT`, `SOCIALS`
+**Content:** `t.contact` · **Data:** `CONTACT`, `SOCIALS` · **API:** `POST /api/v1/site/inquiry`
 
 The floating WhatsApp bead is hidden on this page, since the page already is the way to get in touch.
 
@@ -139,20 +146,19 @@ The floating WhatsApp bead is hidden on this page, since the page already is the
 
   | Field | Name | Type |
   |---|---|---|
-  | Your Name | `name` | text |
+  | Your Name | `name` | text (required) |
+  | Email | `email` | email (required; becomes the Reply-To of the notification) |
   | Company | `company` | text |
   | Phone Number | `phone` | tel |
-  | Event Type | `eventType` | select: Corporate Event · Brand Experience / Product Launch · Executive Gathering · Gala / Award Night · Conference / Summit · Other |
+  | Event Type | `eventType` | select: Event Management & Production · Brand Activation & Experiences · Creative & Content Production · Talent & Entertainment |
   | Estimated Guests | `guests` | number |
   | Estimated Date | `date` | date |
   | Tell Us More | `details` | textarea |
 
-- **Submit ("Send Inquiry"):** there's no backend yet. It builds a plain-text email of all the fields, in the current language, and opens the visitor's mail app addressed to `CONTACT.email`. The button then reads "Opening your email…".
+- **Submit ("Send Inquiry"):** posts the form to `/api/v1/site/inquiry`. The server saves it (table `site_inquiries`) and emails it to official@, marissa@ and evelyne@osceniaevents.com. The button reads "Sending…", then a green confirmation shows; on failure a message with the official@ address shows instead. The event type always reaches the team in English. A hidden field catches form-filling scripts, and a caller is limited to five forms an hour. Setup of the mail settings: [Website-Admin-Guide](../../docs/Website-Admin-Guide.md).
 
 ### 2. Our Office
-A 380px Google Maps embed, recoloured dark to match the site, then the full address and a "Location" button that opens Google Maps in a new tab.
-
-> The map pin is building-level only; the client hasn't confirmed the floor yet.
+A 380px Google Maps embed, recoloured dark to match the site, then the address on three lines (Sampoerna Strategic Square, 25th Floor / Jl. Jend. Sudirman Kav. 45 / Jakarta Selatan 12930) and a "Location" button that opens Google Maps in a new tab.
 
 ---
 
@@ -169,5 +175,5 @@ Centred in a 70vh block: an eyebrow "404", *"Page not found"* in `gold-light`, o
 | Header | `Nav` | Transparent at all times (no bar appears on scroll). Logo left; Home / About Us / Service centred on the viewport from 1024px; "Let's Talk Further" from 768px; EN/ID toggle always. Below 1024px a hamburger opens an opaque full-height drawer with the links, a gold "Contact Us" and "Chat with us" (WhatsApp); it closes on navigation and locks page scroll while open |
 | Cursor ripple | `Ripple` | A water-like wake follows the mouse in gold and navy behind all content. Mouse and pen only; off under reduced motion |
 | WhatsApp bead | `QuickContact` | A round liquid-glass button with a gold WhatsApp glyph. It appears after scrolling 45% of a screen, hides within 420px of the page end and never shows on Contact. Mid-right on desktop, bottom-right on phones |
-| Footer | `Footer` | Logo · *See More* (Home, About Us, Services) · *Follow Along* (Instagram, Tiktok, LinkedIn) · *Contact Us* (WhatsApp number, email) · legal line with © and "Jakarta · Bali · Singapore" |
+| Footer | `Footer` | Logo · *See More* (Home, About Us, Services) · *Follow Along* (Instagram, Tiktok, LinkedIn) · *Contact Us* (WhatsApp number, email) · legal line with "© 2026 Oscenia Events" and "Jakarta · Surabaya · Bali" |
 | Scroll reset | `Layout` | Every route change snaps straight to the top of the page |
