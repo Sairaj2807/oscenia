@@ -17,6 +17,16 @@
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
+## Built, not yet deployed (10 Dec 2026)
+
+The client's website PDF is implemented on branch `feature/pdf-website-changes` (on top of
+`feature/site-admin`) and **is not live**. Details in [CHANGELOG.md](CHANGELOG.md) and
+[Website-Admin-Guide.md](Website-Admin-Guide.md). Before shipping: take a DB backup, add `SMTP_HOST`,
+`SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` to `/srv/oscenia/api.env` (owner supplies them), run
+`update-api.sh` (migration `y3b6d8f0a152`), then `ship-static.sh`, then the smoke test. Outside the weekday
+09:00-15:45 IST freeze unless the owner overrides it. The real client logos, testimonials and project
+content are entered afterwards through `/admin`; until then the placeholders stay.
+
 ## In one paragraph
 
 The marketing website, the ERP and its API are **live on one domain, `https://osceniaevents.com`**, on a

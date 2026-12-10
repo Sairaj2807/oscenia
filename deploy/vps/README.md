@@ -68,7 +68,11 @@ and runs `alembic upgrade head` before each start. About 120 MB RSS idle.
    refuses a bundle whose API base was rewritten to `C:/Program Files/Git/api/v1`.
 3. ~~Switch Nginx~~ done 2026-10-17 (see the table above). For any later edit: change the file, `nginx -t`,
    then `systemctl reload nginx`. Reload, never restart: other sites share this Nginx.
-4. **AI key** (owner will provide it later): set `AI_API_KEY=` in `/srv/oscenia/api.env`, then
+4. **Website inquiry email** (needed for the Start Your Event form to send mail; without it forms are only
+   saved): add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` to `/srv/oscenia/api.env` (the owner
+   pastes the values in chat; never write them into a file in the repo), then restart `oscenia-api`.
+   Recipients default to official@, marissa@ and evelyne@osceniaevents.com (`INQUIRY_TO` overrides).
+4b. **AI key** (owner will provide it later): set `AI_API_KEY=` in `/srv/oscenia/api.env`, then
    `systemctl restart oscenia-api`.
 5. **Backups: NOT DONE, and the database is the only copy of the data.** Nightly `pg_dump -Fc oscenia_erp`
    plus `/srv/oscenia/uploads`, copied off the box, and a tested restore. Do this before real data goes in.

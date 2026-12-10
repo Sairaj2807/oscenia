@@ -3,6 +3,17 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 10 Dec 2026: Website changes from the client's PDF (BUILT, NOT YET DEPLOYED)
+- Home: the four event categories (renamed, clickable, each opens `/categories/<category>`; every Services
+  event is listed under its category on Home); client logo strip and testimonials editable in `/admin`.
+- Services: "Scroll to continue" prompt; tile videos play on hover; case page has a play button with
+  controls, and a photo-only grid with a larger-view lightbox. Admin edits logo, name, category, video, photos.
+- Start Your Event: new email, Instagram, TikTok, address, four event types; the form now posts to
+  `/api/v1/site/inquiry` (saved, then emailed to three addresses over SMTP). Footer text updated.
+- Alembic `y3b6d8f0a152` (event_type remapped to four categories: Brand Experience stays 1, everything else
+  becomes 0; `video_key`; `client_logos`, `testimonials`, `site_inquiries`). Needs `SMTP_*` in `/srv/oscenia/api.env`.
+- Branch `feature/pdf-website-changes`. Guide: `docs/Website-Admin-Guide.md`.
+
 ## 9 Dec 2026: Website admin
 - New `/admin`: edit the Services portfolio (tiles and case pages, English and Indonesian text, images,
   order, hide, delete). Separate sign-in from the ERP. First admin created on the server by CLI.
