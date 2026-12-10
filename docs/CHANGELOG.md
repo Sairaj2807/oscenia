@@ -3,7 +3,7 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
-## 10 Dec 2026: Website changes from the client's PDF (BUILT, NOT YET DEPLOYED)
+## 10 Dec 2026: Website changes from the client's PDF
 - Home: the four event categories (renamed, clickable, each opens `/categories/<category>`; every Services
   event is listed under its category on Home); client logo strip and testimonials editable in `/admin`.
 - Services: "Scroll to continue" prompt; tile videos play on hover; case page has a play button with
@@ -12,7 +12,12 @@ Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database 
   `/api/v1/site/inquiry` (saved, then emailed to three addresses over SMTP). Footer text updated.
 - Alembic `y3b6d8f0a152` (event_type remapped to four categories: Brand Experience stays 1, everything else
   becomes 0; `video_key`; `client_logos`, `testimonials`, `site_inquiries`). Needs `SMTP_*` in `/srv/oscenia/api.env`.
-- Branch `feature/pdf-website-changes`. Guide: `docs/Website-Admin-Guide.md`.
+- Backup `pre-pdf-website-changes-20261210-230132`; previous backend `/srv/oscenia/erp-backend.prev`; website
+  release `20261210-230301` (previous `20261209-104225`, the rollback target; ERP folder carried over unchanged).
+  SMTP settings added to `/srv/oscenia/api.env`; one test mail sent to the sender account only (not through
+  the live form, which would have mailed the client's staff).
+- Shipped at 23:01 IST, outside the freeze window. `fyers_v2` not touched. Branch `feature/pdf-website-changes`.
+  Guide: `docs/Website-Admin-Guide.md`.
 
 ## 9 Dec 2026: Website admin
 - New `/admin`: edit the Services portfolio (tiles and case pages, English and Indonesian text, images,

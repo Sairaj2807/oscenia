@@ -4,12 +4,12 @@
 [`deploy/vps/README.md`](../deploy/vps/README.md) (how production runs) and
 [`finance-backend/STATUS.md`](./finance-backend/STATUS.md) (the backend's history).
 
-## Current state (updated 9 Dec 2026)
+## Current state (updated 10 Dec 2026)
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261209-104225` (previous: `20261208-111833`) |
-| Alembic head on the server | `x2a5c7e9f041` (website admin). Chain before it: `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
+| Live release (static files) | `/var/www/oscenia/releases/20261210-230301` (previous: `20261209-104225`) |
+| Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts. One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
 | Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
@@ -17,15 +17,16 @@
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
-## Built, not yet deployed (10 Dec 2026)
+## Website changes from the client's PDF (live since 10 Dec 2026)
 
-The client's website PDF is implemented on branch `feature/pdf-website-changes` (on top of
-`feature/site-admin`) and **is not live**. Details in [CHANGELOG.md](CHANGELOG.md) and
-[Website-Admin-Guide.md](Website-Admin-Guide.md). Before shipping: take a DB backup, add `SMTP_HOST`,
-`SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` to `/srv/oscenia/api.env` (owner supplies them), run
-`update-api.sh` (migration `y3b6d8f0a152`), then `ship-static.sh`, then the smoke test. Outside the weekday
-09:00-15:45 IST freeze unless the owner overrides it. The real client logos, testimonials and project
-content are entered afterwards through `/admin`; until then the placeholders stay.
+Deployed 10 Dec 2026 at 23:01 IST: the four event categories (Home cards, `/categories/<slug>` pages), editable
+client logos and testimonials, event videos (hover preview, player) and a photo lightbox, the "Scroll to
+continue" prompt, and the Start Your Event form, which now saves and emails every inquiry to
+official@, marissa@ and evelyne@osceniaevents.com over the madocks.ai Gmail SMTP login (settings in
+`/srv/oscenia/api.env`, never in git). Details: [CHANGELOG.md](CHANGELOG.md), [Website-Admin-Guide.md](Website-Admin-Guide.md).
+Open: the real client logos, testimonials, project names and content still have to be entered in `/admin`
+(placeholders show until then); the Gmail app password was shared in chat, so rotate it; the real form-to-three-
+inboxes path has not been exercised end to end (only the SMTP login was tested, to the sender account).
 
 ## In one paragraph
 
