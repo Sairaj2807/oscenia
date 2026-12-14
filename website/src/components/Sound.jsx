@@ -18,6 +18,10 @@ const POP_SRC = '/sound/pop.wav'
 const AMBIENCE_VOLUME = 0.2
 const POP_VOLUME = 0.5
 const FADE_MS = 1500
+// Out of the way quickly when a film starts, back gently once it stops.
+const DUCK_MS = 400
+const RESUME_DELAY_MS = 300
+const MEDIA_EVENTS = ['play', 'playing', 'pause', 'ended', 'emptied', 'abort', 'volumechange']
 const KEY = 'oscenia-sound-muted'
 const INTERACTIVE = 'button, a[href], [role="button"], [data-sound]'
 
@@ -42,14 +46,20 @@ export default function Sound() {
   const introDone = useIntroReady()
   const { pathname } = useLocation()
 
-  const fadeTo = (target) => {
+  // Videos with audible sound that are playing right now. While there is one, the ambience
+  // stays out of the way (see the video listeners below).
+  const loudRef = useRef(new Set())
+  const duckedRef = useRef(false)
+  const resumeRef = useRef(0)
+
+  const fadeTo = (target, ms = FADE_MS) => {
     const audio = audioRef.current
     if (!audio) return
     cancelAnimationFrame(fadeRef.current)
     const from = audio.volume
     const t0 = performance.now()
     const tick = (now) => {
-      const k = Math.min(1, (now - t0) / FADE_MS)
+      const k = Math.min(1, (now - t0) / ms)
       // Clamped: rounding at the end of a fade can land a hair below 0,
       // which the browser rejects with an error.
       audio.volume = Math.min(1, Math.max(0, from + (target - from) * k))
@@ -59,16 +69,45 @@ export default function Sound() {
     fadeRef.current = requestAnimationFrame(tick)
   }
 
+  // Drops videos that are no longer sounding (taken off the page, paused, ended or muted) and
+  // returns how many still are. A video removed mid-play, such as the intro film when it is
+  // skipped, fires no event the document can hear, so the set is re-checked whenever it matters.
+  const pruneLoud = () => {
+    const loud = loudRef.current
+    loud.forEach((v) => {
+      if (!v.isConnected || v.paused || v.ended || v.muted || v.volume === 0) loud.delete(v)
+    })
+    return loud.size
+  }
+
   const playAmbience = () => {
     const audio = audioRef.current
-    if (!audio || mutedRef.current || !arrivedRef.current) return
+    if (duckedRef.current && pruneLoud() === 0) duckedRef.current = false
+    if (!audio || mutedRef.current || !arrivedRef.current || duckedRef.current) return
     audio.play().then(() => fadeTo(AMBIENCE_VOLUME)).catch(() => {})
+  }
+
+  // Re-reads the set of audible videos and fades the ambience out (a video is sounding) or back
+  // in (none is). Resuming waits a moment so a seek or a quick pause/play does not make it flutter.
+  const syncDuck = () => {
+    clearTimeout(resumeRef.current)
+    if (pruneLoud() > 0) {
+      if (duckedRef.current) return
+      duckedRef.current = true
+      fadeTo(0, DUCK_MS)
+    } else if (duckedRef.current) {
+      resumeRef.current = setTimeout(() => {
+        if (loudRef.current.size > 0) return
+        duckedRef.current = false
+        playAmbience()
+      }, RESUME_DELAY_MS)
+    }
   }
 
   const pop = () => {
     const ctx = ctxRef.current
     const buffer = popRef.current
-    if (!ctx || !buffer || mutedRef.current) return
+    if (!ctx || !buffer || mutedRef.current || duckedRef.current) return
     if (ctx.state === 'suspended') ctx.resume()
     const src = ctx.createBufferSource()
     const gain = ctx.createGain()
@@ -119,13 +158,30 @@ export default function Sound() {
       else playAmbience()
     }
 
+    // Any video that is playing with its sound on (a case page's film) takes over: the ambience
+    // fades out and comes back when it pauses or ends. Silent videos (the hover previews, the
+    // backdrops) never count. Media events do not bubble, so one capturing listener on the
+    // document hears every <video>, including ones added later.
+    const onMedia = (e) => {
+      const v = e.target
+      if (!(v instanceof HTMLVideoElement)) return
+      const loud = !v.paused && !v.ended && !v.muted && v.volume > 0
+      if (loud === loudRef.current.has(v)) return
+      if (loud) loudRef.current.add(v)
+      else loudRef.current.delete(v)
+      syncDuck()
+    }
+
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('visibilitychange', onVisibility)
+    MEDIA_EVENTS.forEach((n) => document.addEventListener(n, onMedia, true))
     return () => {
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('visibilitychange', onVisibility)
+      MEDIA_EVENTS.forEach((n) => document.removeEventListener(n, onMedia, true))
+      clearTimeout(resumeRef.current)
       cancelAnimationFrame(fadeRef.current)
       audio.pause()
       ctxRef.current?.close()
@@ -141,6 +197,13 @@ export default function Sound() {
     playAmbience()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [introDone, pathname])
+
+  // A video taken off the page mid-play (the visitor navigates away) fires no event the document
+  // can hear, so each route change drops the ones that are gone and lets the ambience return.
+  useEffect(() => {
+    if (loudRef.current.size) syncDuck()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
 
   const toggle = () => {
     const next = !muted

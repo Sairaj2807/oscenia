@@ -81,7 +81,7 @@ export default function ServiceCase() {
               <h1 className="text-5xl font-medium leading-none text-white sm:text-7xl">{project.client}</h1>
               <p className="mt-2 text-sm text-white/85 sm:text-base">{t.contact.eventTypes[project.type]}</p>
             </div>
-            <LogoBadge project={project} className="h-14 w-14 text-xs sm:h-20 sm:w-20 sm:text-sm" />
+            <LogoBadge project={project} className="h-20 sm:h-28" />
           </figcaption>
         </figure>
       </div>

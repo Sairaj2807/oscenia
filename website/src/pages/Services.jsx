@@ -212,8 +212,8 @@ function Portfolio({ category }) {
   )
 }
 
-// Grey until hovered, then colour, with the brand, the event type and the gold
-// logo badge over the image. A touch screen has no hover, so every hover state
+// Grey until hovered, then colour, with the brand, the event type and the
+// client's logo over the image. A touch screen has no hover, so every hover state
 // is mirrored under [@media(hover:none)] — otherwise tiles would sit grey and
 // unlabelled on a phone.
 function Tile({ project }) {
@@ -285,22 +285,28 @@ function Tile({ project }) {
             <p className="text-base font-medium leading-tight text-white sm:text-xl">{project.client}</p>
             <p className="mt-0.5 text-[10px] text-white/75 sm:text-xs">{type}</p>
           </div>
-          <LogoBadge project={project} className="h-8 w-8 text-[8px] sm:h-10 sm:w-10 sm:text-[10px]" />
+          <LogoBadge project={project} className="h-12 sm:h-16" />
         </figcaption>
       </figure>
     </Link>
   )
 }
 
-// The client's mark on a gold disc. Reads "Logo" until a file is supplied,
-// exactly as the reference's placeholder does.
+// The client's mark, straight on the photo: no disc, the file's own transparent background, sized
+// by height (the caller's className) so a wide wordmark and a square emblem both read at a glance.
+// A soft shadow keeps a dark mark legible over a bright picture. Reads "Logo" until a file is
+// supplied, exactly as the reference's placeholder does.
 export function LogoBadge({ project, className = '' }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold-light font-medium text-navy-950 shadow-[0_4px_14px_rgba(0,0,0,0.45)] ${className}`}
+      className={`flex shrink-0 items-center justify-end text-xs font-medium uppercase tracking-[0.18em] text-white/80 ${className}`}
     >
       {project.logo ? (
-        <img src={project.logo} alt={project.client} className="h-[62%] w-[62%] object-contain" />
+        <img
+          src={project.logo}
+          alt={project.client}
+          className="h-full w-auto max-w-[9rem] object-contain object-right drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] sm:max-w-[13rem]"
+        />
       ) : (
         'Logo'
       )}
