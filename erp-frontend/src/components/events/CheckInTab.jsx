@@ -7,12 +7,15 @@
 // when. The desk is warned about a repeat scan or a guest outside a checkpoint's categories,
 // and decides — the scan is logged either way.
 //
-// Prototype: the "camera" is simulated — pick a guest's QR from the tray, or paste a code.
+// The Scan QR window opens the device camera and reads the guest's code (components/events/
+// QrCameraScanner.jsx). Without a camera, permission or https it falls back to the tray of guest
+// codes and a box to type or paste a code.
 import { useEffect, useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { ScanLine, Search, UserCheck, Undo2, X, QrCode, MapPin, Download, Plus, Trash2, AlertTriangle, Settings2 } from 'lucide-react'
 import { Card, Badge, StatCard, FilterPill, DEMO_TODAY } from '../ui'
 import Modal from '../Modal'
+import QrCameraScanner from './QrCameraScanner'
 import { useProto } from '../../store/chatProto'
 import { eventsApi } from '../../lib/eventsApi'
 import { useStore } from '../../store/useStore'
@@ -423,15 +426,21 @@ function CheckpointManager({ event, checkpoints, scans }) {
   )
 }
 
-/** Simulated camera: tap a guest's QR from the tray, or paste the text a scanner read. */
+/**
+ * The scan window: the live camera reads a guest's QR; where there is no camera (or it is not
+ * allowed) the desk can type or paste the code, or tap a guest's code from the tray below.
+ */
 function ScanModal({ guests, scans, checkpoint, onScan, onClose }) {
   const t = useT()
   const [text, setText] = useState('')
+  const [noCamera, setNoCamera] = useState(false)
   // Whoever is likely to walk up next: attending guests not yet scanned at this checkpoint.
   const done = new Set(scans.filter((x) => x.checkpointId === checkpoint.id).map((x) => x.guestId))
   const tray = guests.filter((g) => g.rsvp === 'Attending' && !done.has(g.id)).slice(0, 6)
   return (
-    <Modal title="Scan QR" subtitle={`${checkpoint.name} · ${t('Prototype: the camera is simulated. Tap a guest’s code as if they held it up.')}`} onClose={onClose} size="xl">
+    <Modal title="Scan QR" subtitle={`${checkpoint.name} · ${noCamera ? t('No camera: type a code, or tap a guest’s code below.') : t('Hold the guest’s QR code up to the camera.')}`} onClose={onClose} size="xl">
+      <QrCameraScanner onDetect={onScan} onUnavailable={() => setNoCamera(true)} />
+      <div className="text-[10px] uppercase tracking-wider text-white/35">{t('Or tap a guest’s code')}</div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {tray.map((g) => (
           <button key={g.id} onClick={() => onScan(qrPayload(g))} className="rounded-lg border border-white/10 p-3 hover:border-gold/50">
