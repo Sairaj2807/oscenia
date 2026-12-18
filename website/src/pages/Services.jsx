@@ -280,12 +280,16 @@ function Tile({ project }) {
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100" />
-        <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3 sm:p-4">
-          <div className="translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
-            <p className="text-base font-medium leading-tight text-white sm:text-xl">{project.client}</p>
-            <p className="mt-0.5 text-[10px] text-white/75 sm:text-xs">{type}</p>
+        {/* Below `lg` a tile is narrow (about 150px on a phone's two columns, about 240-300px on a
+            tablet's three): the caption fills the tile as a column, the logo at the top right and
+            the name and type at the bottom left, each held inside the tile. From `lg` up, where a
+            tile is 300px or more, it is the row it always was: text left, logo right. */}
+        <figcaption className="absolute inset-0 flex flex-col-reverse justify-between gap-1 p-2 sm:p-3 lg:inset-auto lg:inset-x-0 lg:bottom-0 lg:flex-row lg:items-end lg:gap-3 lg:p-4">
+          <div className="min-w-0 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100">
+            <p className="line-clamp-2 text-xs font-medium leading-tight text-white sm:text-sm lg:line-clamp-none lg:text-xl">{project.client}</p>
+            <p className="mt-0.5 line-clamp-1 text-[9px] leading-tight text-white/75 sm:text-[10px] lg:line-clamp-none lg:text-xs">{type}</p>
           </div>
-          <LogoBadge project={project} className="h-12 sm:h-16" />
+          <LogoBadge project={project} className="h-7 max-w-[60%] self-end sm:h-9 lg:h-16 lg:max-w-[55%] lg:self-auto" />
         </figcaption>
       </figure>
     </Link>
@@ -299,13 +303,13 @@ function Tile({ project }) {
 export function LogoBadge({ project, className = '' }) {
   return (
     <span
-      className={`flex shrink-0 items-center justify-end text-xs font-medium uppercase tracking-[0.18em] text-white/80 ${className}`}
+      className={`flex min-w-0 shrink-0 items-center justify-end text-xs font-medium uppercase tracking-[0.18em] text-white/80 ${className}`}
     >
       {project.logo ? (
         <img
           src={project.logo}
           alt={project.client}
-          className="h-full w-auto max-w-[9rem] object-contain object-right drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] sm:max-w-[13rem]"
+          className="h-full w-auto max-w-full object-contain object-right drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
         />
       ) : (
         'Logo'

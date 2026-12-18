@@ -73,15 +73,17 @@ export default function ServiceCase() {
             </button>
           )}
           <figcaption
-            className={`pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 transition-opacity duration-300 sm:p-10 ${
+            className={`pointer-events-none absolute inset-0 flex flex-col-reverse justify-between gap-4 p-5 transition-opacity duration-300 sm:p-8 md:inset-auto md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:p-10 ${
               playing ? 'opacity-0' : ''
             }`}
           >
-            <div>
-              <h1 className="text-5xl font-medium leading-none text-white sm:text-7xl">{project.client}</h1>
+            {/* Below `md` the logo sits at the top right and the title at the bottom, so neither
+                can push the other off the edge; from `md` up it is the row it always was. */}
+            <div className="min-w-0">
+              <h1 className="text-4xl font-medium leading-none text-white sm:text-5xl md:text-7xl">{project.client}</h1>
               <p className="mt-2 text-sm text-white/85 sm:text-base">{t.contact.eventTypes[project.type]}</p>
             </div>
-            <LogoBadge project={project} className="h-20 sm:h-28" />
+            <LogoBadge project={project} className="h-12 max-w-[55%] self-end sm:h-16 md:h-28 md:max-w-[13rem] md:self-auto" />
           </figcaption>
         </figure>
       </div>
