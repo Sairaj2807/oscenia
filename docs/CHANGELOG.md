@@ -3,6 +3,58 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 18 Dec 2026 (15:54 IST): Services tiles and case hero fit phones and tablets
+- On a ~360px phone the Services grid is two columns, so a tile is about 150x95px. The client name (4 lines)
+  was cut off above the tile and the enlarged logo ran past the right edge; the case-page hero had the same
+  cut-off logo, and tablet widths (640-1024px) were cropped too (made worse by the 14 Dec logo enlargement).
+- Below `lg` a tile's caption is a column: logo top right (held inside the tile), name (max 2 lines) and type
+  (1 line) bottom left. From `lg` up it is the row it was, with the same sizes (desktop geometry unchanged).
+  Case hero: logo top right and a smaller title below `md`; unchanged from `md` up. `website/src/pages/Services.jsx`,
+  `website/src/pages/ServiceCase.jsx`. Website only: no backend, database, Nginx or ERP change.
+- Checked at 13 widths (360-1440px) in Chromium, WebKit and Firefox, locally and again on the live site:
+  nothing cropped, no overlaps. Not tested on real phones.
+- Website release `20261218-155441` (previous `20261218-150350`, the rollback target; ERP folder carried over).
+  Commit `d29f57c`, on GitHub `main`. Shipped after the freeze window (15:54 IST). `fyers_v2` not touched.
+
+## 18 Dec 2026 (15:03 IST): Client logo marquee fixed
+- The Home client strip showed blank space on the right, logos disappearing and popping in, and a snap every
+  loop. Causes: lazy images have no width until they load, so the track was measured too short and grew while
+  sliding; spacing was a flex `gap`, so `translateX(-50%)` fell half a gap (48px desktop, 32px mobile) short of
+  the real repeat distance; one copy of the list was sized by item count and could be narrower than a wide
+  screen (about 670px blank at 2560px).
+- `website/src/components/LogoMarquee.jsx` now: pads each item instead of using `gap`; repeats the list until a
+  group is wider than the strip (re-measured on resize); slides by the measured pixel distance with a Web
+  Animation at the old pace (about 49px/s desktop, 37px/s phone); waits for every logo to load, then fades in;
+  drops a logo that fails to load; carries on from the same point after a resize. Reduced motion is still respected.
+- Tested in Chromium, WebKit, Firefox and Edge: 16 size/engine combinations, a 3-minute run (4.6 cycles, constant
+  speed, never blank), slow loading, resize, tab switch, navigating away and back (76/76). **Not tested on real
+  Safari or an iPhone** (the client's recording was Safari): ask them to confirm.
+- Website release `20261218-150350` (previous `20261214-195616`). Commit `1bac988`. Shipped inside the freeze
+  window on the owner's explicit override. `fyers_v2` not touched.
+
+## 14 Dec 2026 (19:56 IST): QR camera scanner for event check-in (ERP)
+- Events > Check-in > Scan QR now opens the device camera (back camera on a phone) and reads the guest's QR,
+  instead of only a tray of simulated codes. `erp-frontend/src/components/events/QrCameraScanner.jsx` uses the
+  browser's `BarcodeDetector` where there is one, otherwise `jsqr` (new ERP dependency, loaded on demand as its own
+  chunk). A scan goes through the existing check-in path, so repeat-scan and checkpoint warnings and the scan log
+  are unchanged. No camera, refused permission, busy camera or non-https shows a message; typing a code, the tray
+  and search by name or phone still work. The camera is released after a scan and when the window closes.
+- Tested headless with a fake camera in a local demo build (21/21); the `BarcodeDetector` path was **not**
+  exercised (that Edge has none), and it has **not been tried on a real phone camera** with a printed QR.
+- ERP release `20261214-195616` (previous `20261214-150629`; the website folder carried over). Commit `b5379be`.
+  ERP only: no backend, database or Nginx change. Shipped outside the freeze window.
+
+## 14 Dec 2026 (15:06 IST): Bigger portfolio logos; site music pauses during videos
+- Logo badges on Services tiles and case pages lose the gold disc and show the client's logo on its own
+  transparent background, sized by height (later refit for phones, see 18 Dec). `LogoBadge` in `Services.jsx`.
+- `website/src/components/Sound.jsx`: the ambient music fades out (0.4s) when a video with sound plays and back in
+  when it pauses, ends, is removed or the visitor leaves the page. Muted videos (hover previews) are ignored and a
+  visitor who turned sound off stays muted. Tested in Edge (13/13).
+- Website release `20261214-150629` (previous `20261210-230301`). Commit `47ddfb0`. Shipped inside the freeze
+  window on the owner's explicit override. `fyers_v2` not touched.
+- Lesson: a multi-line command passed to `ssh-run.py` from PowerShell is split into separate commands. The first
+  attempt did that (harmless here, checked afterwards). Upload a script with `--put` and run `bash /root/x.sh`.
+
 ## 10 Dec 2026: Website changes from the client's PDF
 - Home: the four event categories (renamed, clickable, each opens `/categories/<category>`; every Services
   event is listed under its category on Home); client logo strip and testimonials editable in `/admin`.

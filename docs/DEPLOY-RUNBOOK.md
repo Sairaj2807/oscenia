@@ -52,7 +52,11 @@ chat, used for the task, and never written to a file.
 ## Deploying with only the root password (no SSH keys)
 `update-api.sh`, `ship-static.sh` and `backup-db.sh` call plain `ssh`, which needs a key. With only the password, do
 the same steps through `deploy/vps/ssh-run.py` (needs `pip install paramiko`; password only in `VPS_PW`, with
-`MSYS_NO_PATHCONV=1` in Git Bash). This is how the 10 Dec 2026 release went out:
+`MSYS_NO_PATHCONV=1` in Git Bash). **From PowerShell, do not pass a multi-line script as one argument**: it is split
+into separate commands and runs as garbage on the server (this happened on 14 Dec 2026; checked afterwards, no harm).
+Write the script to a file, `--put` it to `/root/`, and run `ssh-run.py "bash /root/script.sh"`; delete the uploads
+afterwards. The 14 and 18 Dec releases (website-only, and ERP-only: copy the current release, replace the root
+`index.html` and `assets/`, or `erp/index.html` and `erp/assets/`, relink) went out that way. The 10 Dec 2026 release:
 1. Backup: run the body of `backup-db.sh` as one `ssh-run.py "bash -s <<'EOS' ... EOS"` command.
 2. Backend: `git archive --format=tar.gz HEAD erp-backend > erp-backend.tgz`; `ssh-run.py --put` it to `/root/`; then
    run the `REMOTE` block of `update-api.sh`. If the release adds settings (e.g. `SMTP_*`), append them to

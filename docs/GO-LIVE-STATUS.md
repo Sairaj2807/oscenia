@@ -4,16 +4,16 @@
 [`deploy/vps/README.md`](../deploy/vps/README.md) (how production runs) and
 [`finance-backend/STATUS.md`](./finance-backend/STATUS.md) (the backend's history).
 
-## Current state (updated 10 Dec 2026)
+## Current state (updated 18 Dec 2026)
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261210-230301` (previous: `20261209-104225`) |
+| Live release (static files) | `/var/www/oscenia/releases/20261218-155441` (previous, the rollback target: `20261218-150350`; before that `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The four releases since 10 Dec changed static files only: no backend, database or Nginx change |
 | Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
 | Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`, `pre-pdf-website-changes-20261210-230132`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
-| Code | Work is on local branches `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes` (a chain, each on top of the last; the last is what is live). **Not on GitHub**: pushing fails with HTTP 403 for the account in use, so GitHub `main` is behind production. Until that is fixed, the only copies of this code are the local clone (on the 10 Dec machine: `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`) and what is deployed on the server |
+| Code | **On GitHub, matching production.** GitHub `main` (`Sairaj2807/oscenia`) was fast-forwarded on 14 Dec 2026 to include the whole chain `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes`, and has had every deploy since (`47ddfb0` logos and music, `b5379be` QR camera, `1bac988` marquee, `d29f57c` tiles). Pushing works from the 14 Dec machine (the earlier HTTP 403 no longer happens). Working clone there: `D:\Transfer\other\Oscenia-monorepo` (the 10 Dec machine used `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`). New work goes on a short-lived branch off `main` |
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
@@ -28,12 +28,34 @@ Open: the real client logos, testimonials, project names and content still have 
 (placeholders show until then); the Gmail app password was shared in chat, so rotate it; the real form-to-three-
 inboxes path has not been exercised end to end (only the SMTP login was tested, to the sender account).
 
+## Changes since 10 Dec 2026 (all live; details in [CHANGELOG.md](CHANGELOG.md))
+
+- **14 Dec, website:** portfolio logos shown large on their own transparent background (no gold disc); the site's
+  ambient music fades out while a video with sound plays and back in afterwards.
+- **14 Dec, ERP:** Events > Check-in > Scan QR reads guest QR codes with the real device camera (new `jsqr`
+  dependency). Tested headless only: **try it on a real phone with a printed QR before event day** (also the
+  browser's built-in `BarcodeDetector` path, which the test browser did not have).
+- **18 Dec, website:** the Home client-logo marquee is seamless (no blank space, no snapping, no pop-in); Services
+  tiles and the case-page hero fit phones and tablets (name and logo no longer cut off). Both were checked in
+  Chromium, WebKit and Firefox but **not on real Safari or iPhones**: ask the client to confirm.
+- The test scripts and before/after pictures for the marquee and the tile fix are kept outside git, in the
+  workspace folder next to the repo (`marquee-fix-evidence`, `mobile-tile-fix-evidence`).
+
+## Asked for by the client, not built yet
+
+The client's later list (after the QR check-in, which they need first): a **cash-flow view/report with filters**
+(the Cash page only shows balances today); an **internal task workspace connected to Google Calendar** (a
+`workspace/` page and a Google Calendar page exist; task-to-calendar sync does not). The journal pop-up with the
+two receipt dates, the less cluttered journal list, the Google Calendar page under CRM & Clients, the chat reply
+with a quote block and the PO pipeline in Vendor Management already exist in the code: they still need walking
+through on the live ERP with a real login (nobody has done that yet) to confirm each behaves as the client expects.
+
 ## In one paragraph
 
 The marketing website, the ERP and its API are **live on one domain, `https://osceniaevents.com`**, on a
 shared VPS. `/` is the website, `/erp/` is the ERP, `/api/*` is the API. Sign-in is real: there are no demo
 accounts and no offline mode in the deployed build. On 17 Oct one user existed (the CEO, Sairaj Bangar). **There are
-no scheduled backups**, the AI minutes key is not set, and GitHub `main` holds the monorepo as of 21 Oct 2026 but is **behind production** (the Dec work is unpushed, see the table above).
+no scheduled backups**, the AI minutes key is not set, and GitHub `main` matches production as of 18 Dec 2026 (it was behind from 10 to 14 Dec).
 
 ## What is live
 
@@ -150,7 +172,7 @@ rerun after the last frontend-only fixes (they did not touch the backend).
 | **Backups** | **Manual only** (a dump before each deploy, see above). Still missing: nightly `pg_dump` plus `/srv/oscenia/uploads`, copied off the box, with a restore rehearsal. Do this before real data goes in |
 | **AI meeting minutes** | Off until `AI_API_KEY` is set in `/srv/oscenia/api.env` (owner will provide it later) |
 | **Old server checkout** | Done: `main` has the new layout. So the old checkout `/var/www/oscenia-web` on the server (at the old `eab6848`) must **never be pulled**: it has no `package.json` at its root any more and its update routine would fail. Production is not deployed from GitHub; it is shipped with `deploy/vps/ship-static.sh` and `update-api.sh` |
-| **SSH access** | By root password, which was shared in chat. SSH keys with a non-root deploy user, and a rotated password, are still advised (the owner chose to defer) |
+| **SSH access** | By root password, which was shared in chat (again on 14 and 18 Dec for the four deploys). SSH keys with a non-root deploy user, and a rotated password, are still advised (the owner chose to defer) |
 | **CEO in the workspace/chat** | The CEO has no workspace role, so Team Chat answers 403 ("not in the workspace yet"). Add one if the CEO should use chat and tasks |
 | **Users** | Only the CEO exists. Create the team from the Users screen |
 | **Sending** | Only the website's Start Your Event form sends email (SMTP, to three staff addresses). WhatsApp, ERP email and push are not built. Invitations, reminders, greetings and campaigns record intent and send nothing |

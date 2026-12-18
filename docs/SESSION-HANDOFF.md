@@ -1,6 +1,6 @@
 # Session handoff
 
-> **Start here (updated 10 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
+> **Start here (updated 18 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
 > points to are the memory. Read in this order: this page, [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) (what is live
 > and open), [DEPLOY-RUNBOOK](./DEPLOY-RUNBOOK.md) (how to ship and roll back), then the feature page you need.
 
@@ -17,13 +17,19 @@ documents is the older workspace, `...\Master\Oscenia-website-and-ERP-main`.) Th
 `C:\Oscenia-website-and-ERP-main` (`oscenia-web/`, `erp-prototype/`) are the pre-monorepo layout and are stale;
 do not deploy from them. A `.git` at that workspace root must not be committed or pushed from.
 
-## Branch and GitHub state
-- GitHub `Sairaj2807/oscenia` `main` = the monorepo as of 21 Oct 2026. Production is ahead of it.
-- Local branch chain, each on top of the last: `feature/role-permissions` > `feature/role-rename` >
-  `feature/site-admin` > `feature/pdf-website-changes` (the live code, HEAD). **Not pushed**: `git push` fails with HTTP 403 for the account on
-  this machine (the account needs write access to the repo, or a token with it). Until the owner fixes that,
-  keep the local clone safe: it and the server are the only copies. Once it pushes: open a PR from
-  `feature/pdf-website-changes` into `main`; never force-push.
+## Branch and GitHub state (updated 18 Dec 2026)
+- GitHub `Sairaj2807/oscenia` `main` **matches production** (`d29f57c` at the 18 Dec deploys, plus any docs commit
+  after it). On 14 Dec the December chain (`feature/role-permissions` > `feature/role-rename` > `feature/site-admin`
+  > `feature/pdf-website-changes`) was fast-forwarded into `main` and pushed; the earlier HTTP 403 on push is gone
+  for the account on that machine. Every deploy since was merged to `main` and pushed the same day.
+- The working clone on the 14-18 Dec machine is `D:\Transfer\other\Oscenia-monorepo`. New work: a short-lived branch off
+  `main`, merged and pushed when the owner says so; never force-push.
+- That machine has no Node and no Git on `PATH`. Git is at `C:\Program Files\Git\cmd\git.exe` and needs
+  `-c safe.directory=D:/Transfer/other/Oscenia-monorepo` (the drive does not record ownership) and, with no global
+  identity, `-c user.name=... -c user.email=...` per commit (earlier commits use the author `Sairaj`). Node was run from a
+  portable zip (nodejs.org) unpacked outside the repo; `npm ci` in `erp-frontend/` takes about 25 minutes on that connection.
+- Deploying from PowerShell: do not pass a multi-line script to `ssh-run.py` as one argument (it is split into
+  separate commands). Upload it with `--put` and run `bash /root/script.sh`; see the 14 Dec entry in the changelog.
 
 ## Features shipped in Dec 2026 (details in the linked docs)
 | Date | What | Doc |
