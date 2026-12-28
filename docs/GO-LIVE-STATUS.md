@@ -8,12 +8,12 @@
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261228-160640` (quotation client picker; previous, the rollback target: `20261218-155441`; before that `20261218-150350`,  `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The four releases since 10 Dec changed static files only: no backend, database or Nginx change |
+| Live release (static files) | `/var/www/oscenia/releases/20261228-160640` (quotation client picker; previous, the rollback target: `20261218-155441`; before that `20261218-150350`, `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The five releases since 10 Dec changed static files only: no backend, database or Nginx change |
 | Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
 | Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`, `pre-pdf-website-changes-20261210-230132`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
-| Code | **On GitHub, matching production.** GitHub `main` (`Sairaj2807/oscenia`) was fast-forwarded on 14 Dec 2026 to include the whole chain `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes`, and has had every deploy since (`47ddfb0` logos and music, `b5379be` QR camera, `1bac988` marquee, `d29f57c` tiles). Pushing works from the 14 Dec machine (the earlier HTTP 403 no longer happens). Working clone there: `D:\Transfer\other\Oscenia-monorepo` (the 10 Dec machine used `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`). New work goes on a short-lived branch off `main` |
+| Code | **On GitHub, matching production.** GitHub `main` (`Sairaj2807/oscenia`) was fast-forwarded on 14 Dec 2026 to include the whole chain `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes`, and has had every deploy since (`47ddfb0` logos and music, `b5379be` QR camera, `1bac988` marquee, `d29f57c` tiles, `2756280` quotation client picker, then docs commits). Pushing works from the 14 Dec machine (the earlier HTTP 403 no longer happens). Working clone there: `D:\Transfer\other\Oscenia-monorepo` (the 10 Dec machine used `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`). New work goes on a short-lived branch off `main` |
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
@@ -38,6 +38,13 @@ inboxes path has not been exercised end to end (only the SMTP login was tested, 
 - **18 Dec, website:** the Home client-logo marquee is seamless (no blank space, no snapping, no pop-in); Services
   tiles and the case-page hero fit phones and tablets (name and logo no longer cut off). Both were checked in
   Chromium, WebKit and Firefox but **not on real Safari or iPhones**: ask the client to confirm.
+- **28 Dec, ERP:** the New Quotation form's Client box is now a dropdown of saved clients. Before, it was typed text
+  matched to a saved client by exact name, so a typo or an unsaved client failed with "Cannot raise that quotation /
+  has no server key". Not yet tried with a real client on the live ERP: ask the client to confirm. A client must exist
+  under CRM & Clients first. How-to for staff: [Quotation-Guide.md](Quotation-Guide.md); a client-facing PDF of it
+  was made for the owner to pass on (kept in the workspace folder, not in git).
+  **Same pattern still open:** purchase orders, procurement requests and delivery orders look vendors and projects up
+  by name (`apiWrites.js`); expect the same kind of error there until they get a picker too.
 - The test scripts and before/after pictures for the marquee and the tile fix are kept outside git, in the
   workspace folder next to the repo (`marquee-fix-evidence`, `mobile-tile-fix-evidence`).
 

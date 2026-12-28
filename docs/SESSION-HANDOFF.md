@@ -1,6 +1,6 @@
 # Session handoff
 
-> **Start here (updated 18 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
+> **Start here (updated 28 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
 > points to are the memory. Read in this order: this page, [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) (what is live
 > and open), [DEPLOY-RUNBOOK](./DEPLOY-RUNBOOK.md) (how to ship and roll back), then the feature page you need.
 
@@ -17,8 +17,8 @@ documents is the older workspace, `...\Master\Oscenia-website-and-ERP-main`.) Th
 `C:\Oscenia-website-and-ERP-main` (`oscenia-web/`, `erp-prototype/`) are the pre-monorepo layout and are stale;
 do not deploy from them. A `.git` at that workspace root must not be committed or pushed from.
 
-## Branch and GitHub state (updated 18 Dec 2026)
-- GitHub `Sairaj2807/oscenia` `main` **matches production** (`d29f57c` at the 18 Dec deploys, plus any docs commit
+## Branch and GitHub state (updated 28 Dec 2026)
+- GitHub `Sairaj2807/oscenia` `main` **matches production** (code `2756280` at the 28 Dec deploy, plus docs commits
   after it). On 14 Dec the December chain (`feature/role-permissions` > `feature/role-rename` > `feature/site-admin`
   > `feature/pdf-website-changes`) was fast-forwarded into `main` and pushed; the earlier HTTP 403 on push is gone
   for the account on that machine. Every deploy since was merged to `main` and pushed the same day.
@@ -38,7 +38,12 @@ do not deploy from them. A `.git` at that workspace root must not be committed o
 | 8 Dec | Six roles; Warehouse merged into Operation & Finance; Experience Design & Editing added | same |
 | 9 Dec | Website admin `/admin` for the Services portfolio | [Website-Admin-Guide](./Website-Admin-Guide.md) |
 | 10 Dec | The client's website PDF: four event categories (Home cards link to `/categories/<slug>`), editable client logos and testimonials, event videos, photo lightbox, scroll prompt, new contact details, and the inquiry form that now saves and emails to three addresses | same, and [CHANGELOG](./CHANGELOG.md) |
-Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP).
+| 14 Dec | Portfolio logos bigger, no gold disc; site music pauses during videos (website) | [CHANGELOG](./CHANGELOG.md) |
+| 14 Dec | Camera QR scanner on Events > Check-in (ERP) | same |
+| 18 Dec | Seamless client-logo marquee; Services tiles and case hero fit phones and tablets (website) | same |
+| 28 Dec | Quotation client is picked from a list (ERP) | same, and [Quotation-Guide](./Quotation-Guide.md) |
+Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP) and
+[Quotation-Guide](./Quotation-Guide.md) (creating and sending a quotation, step by step).
 PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`.
 
 ## Habits the owner expects
@@ -65,6 +70,15 @@ PDFs of the guides are generated from these markdown files with `docs/build-pdfs
   app's own mail code and `INQUIRY_TO` set to your own address (see the runbook).
 - Deploying with only the root password (no SSH keys): `deploy/vps/ssh-run.py`, not the scripts that call `ssh`.
   On Windows, `tar` needs `--force-local` for a `C:/...` path.
+- Name-matching trap (28 Dec): ERP forms that take a client, vendor or project as typed text and join it to a saved
+  row by exact name fail with "has no server key" when the name differs or the row was never saved. The quotation form
+  now uses a picker; the PO, procurement and delivery-order bodies in `erp-frontend/src/lib/apiWrites.js` still match by name.
+- Testing the ERP form offline: build with `VITE_DEMO_MODE=on` and `VITE_API_URL=http://127.0.0.1:9/api/v1` (a port
+  that refuses), serve `dist` under `/erp/` with SPA fallback, click a demo account then Sign in, and navigate with the
+  sidebar (a full reload drops the demo session). The test libraries live in the session scratch folder and can vanish:
+  `pip install --target <dir> paramiko` and `npm i playwright-core` restore them.
+- Client-facing PDF guides are made outside git (this repo never holds PDFs from the client folder); `docs/build-pdfs.py`
+  covers the older guides.
 
 ---
 

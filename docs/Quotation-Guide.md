@@ -27,7 +27,8 @@ Have these ready: the event type (for example Product Launch, Gala), the event d
 3. **Client.** Open the dropdown and choose the client. If the list is empty, the window says "No clients yet": add the
    client under CRM first (see above), reload the page, and start again.
 4. **Event Type.** Type what the event is, for example "Product Launch" or "Gala".
-5. **Event Date.** Pick the date of the event. Payment dates that count from the event are worked out from this.
+5. **Event Date.** Pick the date of the event. The form starts with a placeholder date, so always set the real one.
+   Payment dates that count from the event are worked out from this.
 6. **Down payment (DP) preset.** Click a preset to fill the payment stages in one go:
    - **50%**: half on signing, half a week before the event.
    - **75%** and **100%**: the other standard schedules.
