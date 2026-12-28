@@ -4,11 +4,11 @@
 [`deploy/vps/README.md`](../deploy/vps/README.md) (how production runs) and
 [`finance-backend/STATUS.md`](./finance-backend/STATUS.md) (the backend's history).
 
-## Current state (updated 18 Dec 2026)
+## Current state (updated 28 Dec 2026)
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261218-155441` (previous, the rollback target: `20261218-150350`; before that `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The four releases since 10 Dec changed static files only: no backend, database or Nginx change |
+| Live release (static files) | `/var/www/oscenia/releases/20261228-160640` (quotation client picker; previous, the rollback target: `20261218-155441`; before that `20261218-150350`,  `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The four releases since 10 Dec changed static files only: no backend, database or Nginx change |
 | Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |

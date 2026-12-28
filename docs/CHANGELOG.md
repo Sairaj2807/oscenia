@@ -3,6 +3,21 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 28 Dec 2026 (16:06 IST): Quotation client is picked from a list (ERP)
+- Raising a quotation failed with "Cannot raise that quotation / has no server key, so a quotation cannot be raised
+  for them". The Client box was free text and the save matched it to a saved client by exact name, so any typo, other
+  case, or a client that was never saved found nothing.
+- New Quotation now has a Client dropdown of the saved clients (locked when editing: the API cannot move a quotation to
+  another client) and sends the client's key. `quotationBody` falls back to an exact name, then a name that differs only
+  in case or spaces. An unsaved client gets "not a saved client. Pick one from the list, or add it under CRM first".
+  `erp-frontend/src/pages/Quotations.jsx`, `src/lib/apiWrites.js`, three new checks in `scripts/verify-writes.mjs`.
+  The vendor and project pickers on purchase orders and procurement still match by name (not changed).
+- Checked: `verify:writes` and `verify:render` pass; form exercised in Edge on an offline demo build. **Not exercised
+  against the live server with a real client** (raise one after deploy to confirm).
+- ERP release `20261228-160640` (previous `20261218-155441`, the rollback target; website folder carried over). ERP
+  only: no backend, database or Nginx change. Commit `2756280`, on GitHub `main`. Shipped after the freeze window.
+  `fyers_v2` not touched. New guide: [Quotation-Guide.md](Quotation-Guide.md).
+
 ## 18 Dec 2026 (15:54 IST): Services tiles and case hero fit phones and tablets
 - On a ~360px phone the Services grid is two columns, so a tile is about 150x95px. The client name (4 lines)
   was cut off above the tile and the enlarged logo ran past the right edge; the case-page hero had the same
