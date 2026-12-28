@@ -131,8 +131,17 @@ export function accountPatchBody(patch) {
 export function quotationBody(draft, { clients }, { partial = false } = {}) {
   const body = {}
   if (!partial) {  // the API cannot move a quotation to another client
-    const client = clients.find((c) => c.name === draft.client)
-    if (!client?.uuid) return { error: `${draft.client || 'That client'} has no server key, so a quotation cannot be raised for them.` }
+    // The page sends the picked client's key; the name is the fallback (exact, then ignoring case and
+    // stray spaces) so an older caller that only has a name still works.
+    const norm = (s) => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase()
+    const client = (draft.clientId && clients.find((c) => c.uuid === draft.clientId))
+      || clients.find((c) => c.uuid && c.name === draft.client)
+      || clients.find((c) => c.uuid && norm(c.name) && norm(c.name) === norm(draft.client))
+    if (!client?.uuid) {
+      return { error: draft.client
+        ? `"${draft.client}" is not a saved client. Pick one from the list, or add it under CRM first.`
+        : 'Pick a client from the list first.' }
+    }
     body.clientId = client.uuid
   }
   if (!partial || draft.eventType != null) body.eventType = String(draft.eventType || '').trim()

@@ -230,7 +230,11 @@ function QuoteModal({ onClose, quote }) {
   const templates = useStore((s) => s.mouTemplates)
   const t = useT()
   const editing = Boolean(quote)
+  const clients = useStore((s) => s.clients)
   const [client, setClient] = useState(quote?.client ?? '')
+  // The client is picked from the saved list (never typed), so the quotation always carries the
+  // client's server key. A quotation being edited keeps its client: the API cannot move it.
+  const pickedClient = clients.find((c) => c.name === client)
   const [eventType, setEventType] = useState(quote?.eventType ?? '')
   const [eventDate, setEventDate] = useState(quote?.eventDate ?? '2026-12-01')
   // A quotation carries phased stages now. stagesFor() reads an old quote's
@@ -260,7 +264,7 @@ function QuoteModal({ onClose, quote }) {
   const submit = () => {
     if (!client || !eventType || scheduleError) return
     const payload = {
-      client, eventType, eventDate, template,
+      client, clientId: pickedClient?.uuid, eventType, eventDate, template,
       dpSchedule: stages,
       // Kept in step for anything that still reads a single DP percentage.
       dpPercent: total ? Math.round((dpAmount / total) * 1000) / 10 : 0,
@@ -295,8 +299,18 @@ function QuoteModal({ onClose, quote }) {
       }
     >
       <div className="grid sm:grid-cols-2 gap-3">
-        <Field label="Client">
-          <TextInput value={client} onChange={(e) => setClient(e.target.value)} placeholder="e.g. Nimbus Retail" />
+        <Field
+          label="Client"
+          hint={!clients.length ? t('No clients yet. Add the client under CRM first, then raise the quotation.') : undefined}
+        >
+          <Select value={client} disabled={editing} onChange={(e) => setClient(e.target.value)}>
+            <option value="">{t('Pick a client')}</option>
+            {/* A quotation whose client is no longer in the list still shows it. */}
+            {client && !pickedClient && <option value={client}>{client}</option>}
+            {clients.map((c) => (
+              <option key={c.uuid || c.id} value={c.name}>{c.name}</option>
+            ))}
+          </Select>
         </Field>
         <Field label="Event Type">
           <TextInput value={eventType} onChange={(e) => setEventType(e.target.value)} placeholder="e.g. Product Launch" />

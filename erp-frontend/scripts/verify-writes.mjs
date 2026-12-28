@@ -231,6 +231,13 @@ await expect('addQuotation', live(() => s().addQuotation(draft), { clients: [cli
 {
   const w = await live(() => s().addQuotation({ ...draft, client: 'Nobody' }), { clients: [client], quotations: [] })
   check('a quotation for a client with no server key is refused before any request', w.w.length === 0)
+  // The picked client's key wins; a near-miss name (case, stray spaces) still resolves; a stranger does not.
+  const byId = await live(() => s().addQuotation({ ...draft, client: 'typed differently', clientId: client.uuid }), { clients: [client], quotations: [] })
+  check('a quotation sent with the picked client key goes through', byId.w.length === 1 && byId.one?.body?.client_id === client.uuid)
+  const loose = await live(() => s().addQuotation({ ...draft, client: `  ${String(client.name).toUpperCase()}  ` }), { clients: [client], quotations: [] })
+  check('a name that differs only in case or spaces still finds the client', loose.w.length === 1 && loose.one?.body?.client_id === client.uuid)
+  const local = await live(() => s().addQuotation({ ...draft, client: 'Local' }), { clients: [{ ...client, uuid: undefined, name: 'Local' }], quotations: [] })
+  check('a client that only exists in the browser is still refused', local.w.length === 0)
 }
 await expect('updateQuotation (never moves the client)', live(() => s().updateQuotation('QT-1001', draft), { clients: [client], quotations: [quote] }), {
   method: 'PATCH', path: '/quotations/quote-uuid', rereads: ['/quotations'],
