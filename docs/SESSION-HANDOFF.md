@@ -72,7 +72,8 @@ PDFs of the guides are generated from these markdown files with `docs/build-pdfs
   On Windows, `tar` needs `--force-local` for a `C:/...` path.
 - Name-matching trap (28 Dec): ERP forms that take a client, vendor or project as typed text and join it to a saved
   row by exact name fail with "has no server key" when the name differs or the row was never saved. The quotation form
-  now uses a picker; the PO, procurement and delivery-order bodies in `erp-frontend/src/lib/apiWrites.js` still match by name.
+  now uses a picker. The PO, procurement and delivery-order forms already used pickers (they send business ids that
+  `apiWrites.js` turns into keys), so only the quotation form had this fault. Check any new form for it.
 - Testing the ERP form offline: build with `VITE_DEMO_MODE=on` and `VITE_API_URL=http://127.0.0.1:9/api/v1` (a port
   that refuses), serve `dist` under `/erp/` with SPA fallback, click a demo account then Sign in, and navigate with the
   sidebar (a full reload drops the demo session). The test libraries live in the session scratch folder and can vanish:

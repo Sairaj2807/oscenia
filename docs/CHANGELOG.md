@@ -11,7 +11,8 @@ Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database 
   another client) and sends the client's key. `quotationBody` falls back to an exact name, then a name that differs only
   in case or spaces. An unsaved client gets "not a saved client. Pick one from the list, or add it under CRM first".
   `erp-frontend/src/pages/Quotations.jsx`, `src/lib/apiWrites.js`, three new checks in `scripts/verify-writes.mjs`.
-  The vendor and project pickers on purchase orders and procurement still match by name (not changed).
+  Checked afterwards: the purchase order, procurement request and delivery order forms already pick the vendor and
+  project from dropdowns and send their keys, so they have no typed-name lookup and needed no change.
 - Checked: `verify:writes` and `verify:render` pass; form exercised in Edge on an offline demo build. **Not exercised
   against the live server with a real client** (raise one after deploy to confirm).
 - ERP release `20261228-160640` (previous `20261218-155441`, the rollback target; website folder carried over). ERP

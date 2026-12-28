@@ -43,8 +43,9 @@ inboxes path has not been exercised end to end (only the SMTP login was tested, 
   has no server key". Not yet tried with a real client on the live ERP: ask the client to confirm. A client must exist
   under CRM & Clients first. How-to for staff: [Quotation-Guide.md](Quotation-Guide.md); a client-facing PDF of it
   was made for the owner to pass on (kept in the workspace folder, not in git).
-  **Same pattern still open:** purchase orders, procurement requests and delivery orders look vendors and projects up
-  by name (`apiWrites.js`); expect the same kind of error there until they get a picker too.
+  Purchase orders, procurement requests and delivery orders were checked for the same fault and do not have it: their
+  forms already pick the vendor and project from dropdowns (`PurchaseOrders.jsx`, `Procurement.jsx`, `Warehouse.jsx`).
+  The only free-text field there is the procurement "Requester name", which is a name on the voucher, not a lookup.
 - The test scripts and before/after pictures for the marquee and the tile fix are kept outside git, in the
   workspace folder next to the repo (`marquee-fix-evidence`, `mobile-tile-fix-evidence`).
 
