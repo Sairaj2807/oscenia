@@ -3,9 +3,12 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
-## Not deployed yet (branch `feature/document-branding`, built 29 Dec 2026): Document look + richer quotation lines
-Built from the client's invoice-generator reference. Needs an ERP **and backend** release (Alembic `z4c7e9a1b263`,
-after `y3b6d8f0a152`), so take a DB backup first. Details: `docs/Document-Look.md`.
+## 29 Dec 2026 (18:41 IST): Document look + richer quotation lines (ERP and backend)
+Built from the client's invoice-generator reference. Backend plus ERP release, Alembic `y3b6d8f0a152` ->
+`z4c7e9a1b263`. Backup `/srv/oscenia/backups/before-document-look-20261229-184004.sql.gz`. Live release
+`20261229-184146` (ERP bundle `index-DUItiUTH.js`); rollback target `20261228-160640`; backend previous copy in
+`/srv/oscenia/erp-backend.prev`. Smoke test 11/11; `fyers_v2` untouched and active. Not yet tried by a real user on live.
+Details: `docs/Document-Look.md`.
 - New company-wide record `document_settings` (`GET/PATCH /document-settings`; any login reads, CEO and Finance edit via
   the new action `edit_document_settings`): logo (size, offset, colour treatment, background knock-out, watermark),
   header / accent / paper colours, optional letterhead picture, bank box, footer contacts (WhatsApp, email, website),
