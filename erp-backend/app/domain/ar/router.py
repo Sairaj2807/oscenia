@@ -418,7 +418,10 @@ async def create_quotation(
         client_id=body.client_id,
         event_type=body.event_type,
         event_date=body.event_date,
-        lines=[(line.label, line.amount, line.est_cost) for line in body.lines],
+        lines=[
+            (line.label, line.amount, line.est_cost, line.details, line.qty_label)
+            for line in body.lines
+        ],
         stages=_specs(body.stages, body.preset),
         mou_template_id=body.mou_template_id,
     )
@@ -442,7 +445,10 @@ async def update_quotation(
         session,
         quotation_id,
         lines=(
-            [(line.label, line.amount, line.est_cost) for line in body.lines]
+            [
+                (line.label, line.amount, line.est_cost, line.details, line.qty_label)
+                for line in body.lines
+            ]
             if body.lines is not None
             else None
         ),

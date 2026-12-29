@@ -339,6 +339,9 @@ export function adaptQuotation(row, { clients, projectByQuotation }) {
       label: l.label,
       amount: amount(l.amount),
       estCost: amount(l.estCost),
+      // Display only: a sub-description and the quantity as written ("2 days"). Neither enters a total.
+      details: l.details || '',
+      qtyLabel: l.qtyLabel || '',
     })),
     dpSchedule,
     // `stagesFor` prefers `dpSchedule` and falls back to this; `lib/pdf.js` reads it directly,

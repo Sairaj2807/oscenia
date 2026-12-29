@@ -109,6 +109,7 @@ const ENDPOINT = {
   mouTemplates: '/mou-templates',
   deliveryOrders: '/delivery-orders',
   voucherSeries: '/voucher-series',
+  documentSettings: '/document-settings',
 }
 
 /**
@@ -194,6 +195,7 @@ export async function loadSome(keys) {
     patch.enforceVendorStage = Boolean(rows.settings.enforceVendorStage)
     patch.allowUnsignedDispatch = Boolean(rows.settings.allowUnsignedDispatch)
   }
+  if (rows.documentSettings) patch.documentSettings = rows.documentSettings
   if (rows.mouTemplates) patch.mouTemplates = rows.mouTemplates.map(adaptMouTemplate)
   if (rows.deliveryOrders) patch.deliveryOrders = rows.deliveryOrders.map((o) => adaptDeliveryOrder(o, ctx))
   if (rows.pettyCash) {
@@ -282,6 +284,9 @@ export async function loadAll() {
 
   const pettyCash = adaptPettyCash(await api.get('/petty-cash'))
   const mouTemplates = (await optional(api.get('/mou-templates'))).map(adaptMouTemplate)
+  // Only how the PDFs look: if it cannot be read, the documents print with the default look
+  // rather than the whole app failing to load.
+  const documentSettings = await api.get('/document-settings').catch(() => null)
   const clients = (clientRows || []).map(adaptClient)
   const vendors = (vendorRows || []).map(adaptVendor)
   const clientsByUuid = index(clientRows)
@@ -378,6 +383,7 @@ export async function loadAll() {
     pettyCash,
     pettyCashTopUps: pettyCash.toppedUp,
     mouTemplates,
+    ...(documentSettings ? { documentSettings } : {}),
     deliveryOrders,
     ...adaptLatestFeedback(projects, pools),
   }

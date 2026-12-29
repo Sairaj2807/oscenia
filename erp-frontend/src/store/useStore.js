@@ -28,6 +28,7 @@ import {
 } from '../lib/depreciation.js'
 import { eventWindow, poDpAmount, poTotal } from '../lib/vendors.js'
 import { appToday, money, setLiveClock, setNumberLocale } from '../lib/format.js'
+import { DEFAULT_DOC_SETTINGS, applyDocumentSettings } from '../lib/docSettings.js'
 
 // The language is remembered in this browser (so the sign-in screen and a signed-out visitor keep it)
 // and, signed in, per person on the server: `useAuth` applies the server's value after sign-in.
@@ -443,6 +444,17 @@ export const useStore = create((set, get) => ({
         })
       : set({ commissionPct: pct })
   },
+
+  // How printed documents look (logo, colours, bank box, contacts, signatures). One company-wide
+  // record; `useStore.subscribe` at the foot of this file hands it to the PDF generator.
+  documentSettings: DEFAULT_DOC_SETTINGS,
+  saveDocumentSettings: (patch) =>
+    get().mutate({
+      label: 'document-settings',
+      call: () => api.patch('/document-settings', patch),
+      refresh: ['documentSettings'],
+      toast: { title: 'Document look saved', body: 'New PDFs use it straight away.', kind: 'finance' },
+    }),
 
   // Accepted quotations awaiting a down payment — a COLLECTION, not one slot.
   //
@@ -4483,6 +4495,12 @@ export const useStore = create((set, get) => ({
   },
 
 }))
+
+// The PDF generator draws synchronously, so the company's document look is handed to it whenever
+// it changes (after sign-in, and after a save) rather than read at print time.
+useStore.subscribe((state, prev) => {
+  if (state.documentSettings !== prev.documentSettings) applyDocumentSettings(state.documentSettings)
+})
 
 // Petty-cash balance: opening float + top-ups − petty disbursements. Derived
 // here so Procurement and the Cash screen cannot disagree.

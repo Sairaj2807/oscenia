@@ -292,6 +292,13 @@ class QuotationLine(Base):
     amount: Mapped[Decimal] = mapped_column(MONEY)
     est_cost: Mapped[Decimal] = mapped_column(MONEY, default=Decimal("0.00"))
 
+    #: Free-text sub-description printed under the label (one point per line). Display only:
+    #: it never enters a total.
+    details: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #: The quantity as the client reads it ("1 package", "5 days"). Display only: ``amount`` is
+    #: already the line total, so this never multiplies anything.
+    qty_label: Mapped[str | None] = mapped_column(String(60), nullable=True)
+
     quotation: Mapped[Quotation] = relationship(back_populates="lines")
 
     __table_args__ = (

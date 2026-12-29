@@ -40,6 +40,7 @@ from app.domain.events.router import templates_router as invitation_templates_ro
 from app.domain.files.router import router as files_router
 from app.domain.gcal.router import router as gcal_router
 from app.domain.ledger.router import router as ledger_router
+from app.domain.masters.document_settings import router as document_settings_router
 from app.domain.masters.router import router as masters_router
 from app.domain.notifications.router import router as notifications_router
 from app.domain.payroll.router import router as payroll_router
@@ -160,6 +161,7 @@ def create_app() -> FastAPI:
     app.include_router(gcal_router, prefix=prefix)
     app.include_router(ledger_router, prefix=prefix, dependencies=guarded)
     app.include_router(masters_router, prefix=prefix, dependencies=guarded)
+    app.include_router(document_settings_router, prefix=prefix, dependencies=guarded)
     app.include_router(notifications_router, prefix=prefix)
     app.include_router(payroll_router, prefix=prefix, dependencies=guarded)
     app.include_router(survey_router, prefix=prefix)
