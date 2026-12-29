@@ -53,6 +53,9 @@ Have these ready: the event type (for example Product Launch, Gala), the event d
     - *Est. cost*: what we expect to pay for it.
     - The small percentage at the right of each line is that line's margin: green 30% or more, gold 15 to 30%, red below 15%.
     - **Add line** adds a row; the X removes one.
+    - Under each line, two optional boxes (added 29 Dec 2026): *Details* (several rows, printed in grey under the
+      scope name on the PDF) and *Qty* (text such as "2 days", printed in its own column). They are for the reader
+      only: the sell price is the line total and nothing is multiplied by the quantity.
     The three starter lines are examples. Replace or delete them.
 11. **Read the totals at the bottom.** Contract Value, Estimated cost, Gross profit, Due on signing, and the number of
     billing stages. The **Margin** at the bottom left of the window is live. Aim for 30% or more (green) unless the
@@ -94,6 +97,8 @@ if you still see that wording, reload the page (Ctrl+F5) to get the new version.
 
 ## Tips
 
+- The logo, colours, bank box and signatures on the PDF are set once under **Document look** (CEO and Operation &
+  Finance): see [Document-Look.md](Document-Look.md).
 - Put real costs in **Est. cost**. With zero cost the margin shows as 100% and hides problems.
 - Money is in rupiah (Rp). Type plain numbers, for example 150000000 for Rp 150,000,000.
 - The standard payment schedule is 50% on signing and 50% a week before the event; change it only when agreed with the client.

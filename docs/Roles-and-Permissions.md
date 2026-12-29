@@ -28,6 +28,9 @@ enum value cheaply). Migration `w1f4b6d8e930` moved any warehouse user to financ
    invitation). `ROLE_ACTIONS` in `rbac.py`. This is the client's access policy (their feedback deck, slide 8:
    a PM can raise a PO or cash advance but cannot approve it; approvals are Finance's). **Not editable from
    the screen**; changing it is a decision with the client, then a code change plus tests.
+   Action `edit_document_settings` (29 Dec 2026): change the logo, colours, payment box, contacts and signatures
+   printed on invoices and quotations. CEO and Operation & Finance only; everyone signed in can read the settings
+   because every PDF needs them. See [Document-Look.md](Document-Look.md).
 
 ## Letting the CEO change screens (live since 7 Dec 2026)
 

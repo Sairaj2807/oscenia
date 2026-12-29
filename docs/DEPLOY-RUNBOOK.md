@@ -61,6 +61,11 @@ afterwards. The 14 and 18 Dec releases (website-only, and ERP-only: copy the cur
 2. Backend: `git archive --format=tar.gz HEAD erp-backend > erp-backend.tgz`; `ssh-run.py --put` it to `/root/`; then
    run the `REMOTE` block of `update-api.sh`. If the release adds settings (e.g. `SMTP_*`), append them to
    `/srv/oscenia/api.env` first, **before** the restart, and keep it mode 600.
+   The 29 Dec 2026 release (backend + ERP, with a migration) went out this way: probe (`alembic current`, live
+   release, `systemctl is-active`), backup, `git archive` of HEAD, `--put` the tarball and a script holding the
+   `REMOTE` block, run it, confirm `alembic current` shows the new head, then an ERP-only static release. On
+   Windows, plain `tar -czf` is right for the static tarball (`--force-local` is GNU-only and fails there); if a
+   shipping script stops part-way it may leave an unlinked copy in `/var/www/oscenia/releases/`: remove it.
 3. Website only: `npx vite build` in `website/`; pack **only `index.html` and `assets/`** if `public/` did not change
    (`tar --force-local -czf x.tgz index.html assets`, run from `dist/`; the full `dist` is ~130 MB of video);
    upload; on the server `cp -a` the current release to a new timestamped folder, delete its `assets/` and

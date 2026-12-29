@@ -1,6 +1,6 @@
 # Session handoff
 
-> **Start here (updated 28 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
+> **Start here (updated 29 Dec 2026).** A new session has no memory of earlier ones; this page and the files it
 > points to are the memory. Read in this order: this page, [GO-LIVE-STATUS](./GO-LIVE-STATUS.md) (what is live
 > and open), [DEPLOY-RUNBOOK](./DEPLOY-RUNBOOK.md) (how to ship and roll back), then the feature page you need.
 
@@ -17,9 +17,9 @@ documents is the older workspace, `...\Master\Oscenia-website-and-ERP-main`.) Th
 `C:\Oscenia-website-and-ERP-main` (`oscenia-web/`, `erp-prototype/`) are the pre-monorepo layout and are stale;
 do not deploy from them. A `.git` at that workspace root must not be committed or pushed from.
 
-## Branch and GitHub state (updated 28 Dec 2026)
-- GitHub `Sairaj2807/oscenia` `main` **matches production** (code `2756280` at the 28 Dec deploy, plus docs commits
-  after it). On 14 Dec the December chain (`feature/role-permissions` > `feature/role-rename` > `feature/site-admin`
+## Branch and GitHub state (updated 29 Dec 2026)
+- GitHub `Sairaj2807/oscenia` `main` **matches production** (code `84e798f` at the 29 Dec deploy, plus docs commits
+  after it; `feature/document-branding` is merged and can be deleted). On 14 Dec the December chain (`feature/role-permissions` > `feature/role-rename` > `feature/site-admin`
   > `feature/pdf-website-changes`) was fast-forwarded into `main` and pushed; the earlier HTTP 403 on push is gone
   for the account on that machine. Every deploy since was merged to `main` and pushed the same day.
 - The working clone on the 14-18 Dec machine is `D:\Transfer\other\Oscenia-monorepo`. New work: a short-lived branch off
@@ -42,6 +42,7 @@ do not deploy from them. A `.git` at that workspace root must not be committed o
 | 14 Dec | Camera QR scanner on Events > Check-in (ERP) | same |
 | 18 Dec | Seamless client-logo marquee; Services tiles and case hero fit phones and tablets (website) | same |
 | 28 Dec | Quotation client is picked from a list (ERP) | same, and [Quotation-Guide](./Quotation-Guide.md) |
+| 29 Dec | Document look: logo, colours, bank box, contacts, signatures on invoices and quotations; quotation line details and quantity (ERP + backend, migration `z4c7e9a1b263`) | [Document-Look](./Document-Look.md), [CHANGELOG](./CHANGELOG.md) |
 Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP) and
 [Quotation-Guide](./Quotation-Guide.md) (creating and sending a quotation, step by step).
 PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`.

@@ -4,16 +4,16 @@
 [`deploy/vps/README.md`](../deploy/vps/README.md) (how production runs) and
 [`finance-backend/STATUS.md`](./finance-backend/STATUS.md) (the backend's history).
 
-## Current state (updated 28 Dec 2026)
+## Current state (updated 29 Dec 2026)
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261228-160640` (quotation client picker; previous, the rollback target: `20261218-155441`; before that `20261218-150350`, `20261214-195616` ERP camera scanner, `20261214-150629`, `20261210-230301`). The five releases since 10 Dec changed static files only: no backend, database or Nginx change |
-| Alembic head on the server | `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before it: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
+| Live release (static files) | `/var/www/oscenia/releases/20261229-184146` (document look; ERP bundle `index-DUItiUTH.js`; previous, the rollback target: `20261228-160640`, then `20261218-155441`, `20261218-150350`). Backend code was also replaced on 29 Dec (previous copy `/srv/oscenia/erp-backend.prev`); Nginx unchanged |
+| Alembic head on the server | `z4c7e9a1b263` (document_settings table, quotation line details and qty label). Before it: `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before that: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |
-| Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`, `pre-pdf-website-changes-20261210-230132`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
-| Code | **On GitHub, matching production.** GitHub `main` (`Sairaj2807/oscenia`) was fast-forwarded on 14 Dec 2026 to include the whole chain `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes`, and has had every deploy since (`47ddfb0` logos and music, `b5379be` QR camera, `1bac988` marquee, `d29f57c` tiles, `2756280` quotation client picker, then docs commits). Pushing works from the 14 Dec machine (the earlier HTTP 403 no longer happens). Working clone there: `D:\Transfer\other\Oscenia-monorepo` (the 10 Dec machine used `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`). New work goes on a short-lived branch off `main` |
+| Backups | **manual only**, in `/srv/oscenia/backups` (`pre-role-permissions-*`, `pre-role-rename-*`, `pre-site-admin-*`, `pre-pdf-website-changes-20261210-230132`, `before-document-look-20261229-184004`). No scheduled backup yet; `deploy/vps/backup-db.sh` takes one |
+| Code | **On GitHub, matching production.** GitHub `main` (`Sairaj2807/oscenia`) was fast-forwarded on 14 Dec 2026 to include the whole chain `feature/role-permissions` > `feature/role-rename` > `feature/site-admin` > `feature/pdf-website-changes`, and has had every deploy since (`47ddfb0` logos and music, `b5379be` QR camera, `1bac988` marquee, `d29f57c` tiles, `2756280` quotation client picker, `84e798f` document look, then docs commits). Pushing works from the 14 Dec machine (the earlier HTTP 403 no longer happens). Working clone there: `D:\Transfer\other\Oscenia-monorepo` (the 10 Dec machine used `C:\Users\grain\Desktop\Graindigits_master\Master\Oscenia-monorepo`). New work goes on a short-lived branch off `main` |
 | How to deploy / roll back | [DEPLOY-RUNBOOK.md](DEPLOY-RUNBOOK.md). History: [CHANGELOG.md](CHANGELOG.md) |
 | Standing constraints | `fyers_v2` untouched; weekday 09:00-15:45 IST freeze (owner overrides per deploy); Brand A-F placeholders; no secrets in files |
 
@@ -46,6 +46,14 @@ inboxes path has not been exercised end to end (only the SMTP login was tested, 
   Purchase orders, procurement requests and delivery orders were checked for the same fault and do not have it: their
   forms already pick the vendor and project from dropdowns (`PurchaseOrders.jsx`, `Procurement.jsx`, `Warehouse.jsx`).
   The only free-text field there is the procurement "Requester name", which is a name on the voucher, not a lookup.
+- **29 Dec, ERP and backend:** Quotations > **Document look** (CEO and Operation & Finance): company-wide logo (size,
+  position, colour treatment, background removal, watermark), colours, optional letterhead picture, bank box for
+  invoices, footer contacts (WhatsApp, email, website) and up to six saved signatories (drawn or uploaded) printed on
+  invoices and quotations. Quotation lines gained a multi-line description and a text quantity (display only; invoices
+  have no line items in the ERP, so they do not). Footer now on every page, long quotations break onto more pages.
+  Built from the client's invoice-generator reference. **Open:** the bank and contact fields and the signatures are
+  empty until the client enters them; not yet tried by a real user on live; PO, delivery order, voucher and P&L PDFs
+  take the colours, logo and footer but have no payment box or signature row. See [Document-Look.md](Document-Look.md).
 - The test scripts and before/after pictures for the marquee and the tile fix are kept outside git, in the
   workspace folder next to the repo (`marquee-fix-evidence`, `mobile-tile-fix-evidence`).
 
