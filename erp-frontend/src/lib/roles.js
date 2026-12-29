@@ -133,6 +133,7 @@ export const ACTIONS = {
   manage_workspace: 'Set division and role, and who works on a project',
   manage_users: 'Create and manage user accounts',
   manage_campaigns: 'Prepare, export and mark marketing campaigns',
+  edit_document_settings: 'Change how printed documents look (logo, colours, bank box, signatures)',
 }
 
 export const ROLE_ACTIONS = {
@@ -141,7 +142,7 @@ export const ROLE_ACTIONS = {
     'post_journal', 'manage_coa', 'manage_assets', 'edit_tax', 'approve_cash', 'approve_po', 'pay_po',
     'approve_incentive', 'confirm_dp', 'request_po', 'request_advance',
     'file_expense', 'revert_stage', 'cancel_project', 'cancel_quotation',
-    'manage_stock', 'add_stock', 'manage_do',
+    'manage_stock', 'add_stock', 'manage_do', 'edit_document_settings',
   ],
   // The restriction that matters: a PM may request, never approve or pay.
   pm: [

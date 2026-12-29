@@ -173,6 +173,25 @@ def margin(quotation: Quotation) -> Decimal:
     )
 
 
+#: A line as callers pass it: ``(label, amount, est_cost)``, optionally followed by ``details`` and
+#: ``qty_label`` (both display-only text). The short form keeps every older caller working.
+LineSpec = tuple[str, Decimal, Decimal] | tuple[str, Decimal, Decimal, str | None, str | None]
+
+
+def _make_line(line_no: int, spec: LineSpec) -> QuotationLine:
+    label, amount, cost, *extra = spec
+    details = (extra[0] or "").strip() if len(extra) > 0 and extra[0] else ""
+    qty_label = (extra[1] or "").strip() if len(extra) > 1 and extra[1] else ""
+    return QuotationLine(
+        line_no=line_no,
+        label=label,
+        amount=money(amount),
+        est_cost=money(cost),
+        details=details or None,
+        qty_label=qty_label or None,
+    )
+
+
 async def create_quotation(
     session: AsyncSession,
     *,
@@ -180,7 +199,7 @@ async def create_quotation(
     client_id: uuid.UUID,
     event_type: str,
     event_date: date | None,
-    lines: list[tuple[str, Decimal, Decimal]],
+    lines: list[LineSpec],
     stages: list[billing.StageSpec] | None = None,
     mou_template_id: str | None = None,
 ) -> Quotation:
@@ -196,10 +215,7 @@ async def create_quotation(
         event_date=event_date,
         created_by_user_id=user.id,
     )
-    quotation.lines = [
-        QuotationLine(line_no=i, label=label, amount=money(amount), est_cost=money(cost))
-        for i, (label, amount, cost) in enumerate(lines, start=1)
-    ]
+    quotation.lines = [_make_line(i, spec) for i, spec in enumerate(lines, start=1)]
 
     specs = stages or billing.preset_stages("50")
     # Validated now rather than at acceptance, so a schedule that does not add up is caught
@@ -226,7 +242,7 @@ async def update_quotation(
     session: AsyncSession,
     quotation_id: uuid.UUID,
     *,
-    lines: list[tuple[str, Decimal, Decimal]] | None = None,
+    lines: list[LineSpec] | None = None,
     stages: list[billing.StageSpec] | None = None,
     event_type: str | None = None,
     event_date: date | None = None,
@@ -262,10 +278,7 @@ async def update_quotation(
             raise Invalid("A quotation needs at least one priced line.")
         quotation.lines.clear()
         await session.flush()
-        quotation.lines = [
-            QuotationLine(line_no=i, label=label, amount=money(amount), est_cost=money(cost))
-            for i, (label, amount, cost) in enumerate(lines, start=1)
-        ]
+        quotation.lines = [_make_line(i, spec) for i, spec in enumerate(lines, start=1)]
         await session.flush()
 
     if stages is not None:

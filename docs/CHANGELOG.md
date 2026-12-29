@@ -3,6 +3,21 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## Not deployed yet (branch `feature/document-branding`, built 29 Dec 2026): Document look + richer quotation lines
+Built from the client's invoice-generator reference. Needs an ERP **and backend** release (Alembic `z4c7e9a1b263`,
+after `y3b6d8f0a152`), so take a DB backup first. Details: `docs/Document-Look.md`.
+- New company-wide record `document_settings` (`GET/PATCH /document-settings`; any login reads, CEO and Finance edit via
+  the new action `edit_document_settings`): logo (size, offset, colour treatment, background knock-out, watermark),
+  header / accent / paper colours, optional letterhead picture, bank box, footer contacts (WhatsApp, email, website),
+  up to 6 saved signatories (drawn or uploaded, label / name / title, on-off) and a signature scale.
+- Quotations: each line can carry a multi-line description and a quantity as written ("2 days"), display only
+  (`quotation_lines.details`, `.qty_label`). Invoices have no line items in the ERP, so they get the look, the payment
+  box and signatures only.
+- PDFs: header, footer (now on every page, with contacts), page breaks for long quotations, payment box and signature row
+  on invoices and quotations. Settings button "Document look" on the Quotations page.
+- Checks: backend suite 2621 passed (14 new in `tests/test_document_settings.py`), `npm run verify` all passed, real Edge
+  run of the modal and the generated PDF. Not run against a live server.
+
 ## 28 Dec 2026 (16:06 IST): Quotation client is picked from a list (ERP)
 - Raising a quotation failed with "Cannot raise that quotation / has no server key, so a quotation cannot be raised
   for them". The Client box was free text and the save matched it to a saved client by exact name, so any typo, other

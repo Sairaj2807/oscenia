@@ -147,11 +147,19 @@ export function quotationBody(draft, { clients }, { partial = false } = {}) {
   if (!partial || draft.eventType != null) body.eventType = String(draft.eventType || '').trim()
   if (!partial || 'eventDate' in draft) body.eventDate = draft.eventDate || null
   if (draft.lineItems) {
-    body.lines = draft.lineItems.map((l) => ({
-      label: String(l.label || '').trim(),
-      amount: money(l.amount),
-      estCost: money(l.estCost),
-    }))
+    // Lines are replaced whole on the server, so a blank details/qty is simply left out.
+    body.lines = draft.lineItems.map((l) => {
+      const line = {
+        label: String(l.label || '').trim(),
+        amount: money(l.amount),
+        estCost: money(l.estCost),
+      }
+      const details = String(l.details || '').trim()
+      const qtyLabel = String(l.qtyLabel || '').trim()
+      if (details) line.details = details
+      if (qtyLabel) line.qtyLabel = qtyLabel
+      return line
+    })
   }
   if (draft.dpSchedule?.length) {
     body.stages = draft.dpSchedule.map((s) => ({

@@ -22,9 +22,11 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     func,
 )
 from sqlalchemy import Enum as SAEnum
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PgUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -227,6 +229,74 @@ class TaxConfig(Base):
     account_code: Mapped[str | None] = mapped_column(
         String(32), ForeignKey("accounts.code", onupdate="CASCADE"), nullable=True
     )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class DocumentSettings(Base):
+    """How the company's printed documents look: one row, shared by every user.
+
+    Logo, colours, letterhead, the bank box, the footer contacts and the saved signatories are
+    company-wide on purpose: an invoice must read the same whoever raises it. Pictures are kept
+    as small ``data:`` URLs (the API checks type and size), which keeps the PDFs self-contained
+    and needs no file storage. Nothing here is a secret, but the bank details are only ever
+    printed on a document, never used to move money.
+    """
+
+    __tablename__ = "document_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+
+    # --- logo ---
+    logo_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    logo_height: Mapped[int] = mapped_column(Integer, default=56, server_default="56")
+    logo_offset_x: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    logo_offset_y: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    show_brand_text: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    #: original | gold | contrast | white
+    logo_filter: Mapped[str] = mapped_column(
+        String(16), default="original", server_default="original"
+    )
+    #: normal | remove_dark | remove_white
+    logo_blend: Mapped[str] = mapped_column(String(16), default="normal", server_default="normal")
+    watermark_on: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    #: Percent, 0 to 20.
+    watermark_opacity: Mapped[int] = mapped_column(Integer, default=6, server_default="6")
+
+    # --- colours and letterhead ---
+    primary_color: Mapped[str] = mapped_column(
+        String(7), default="#0A1424", server_default="#0A1424"
+    )
+    accent_color: Mapped[str] = mapped_column(
+        String(7), default="#C6A15B", server_default="#C6A15B"
+    )
+    paper_color: Mapped[str] = mapped_column(
+        String(7), default="#FFFFFF", server_default="#FFFFFF"
+    )
+    letterhead_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    #: Percent, 3 to 100.
+    letterhead_opacity: Mapped[int] = mapped_column(Integer, default=15, server_default="15")
+
+    # --- bank box (printed on invoices) ---
+    bank_name: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    bank_account_name: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    bank_account_no: Mapped[str] = mapped_column(String(64), default="", server_default="")
+
+    # --- footer contacts ---
+    contact_whatsapp: Mapped[str] = mapped_column(String(64), default="", server_default="")
+    contact_email: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    contact_website: Mapped[str] = mapped_column(String(160), default="", server_default="")
+
+    # --- signatures ---
+    #: Percent, 80 to 160.
+    signature_scale: Mapped[int] = mapped_column(Integer, default=115, server_default="115")
+    #: ``[{id, label, name, title, signature, enabled}]``, in print order. ``signature`` is a small
+    #: ``data:`` image URL or null.
+    signatories: Mapped[list] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
+
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

@@ -157,12 +157,19 @@ class QuotationLineIn(BaseModel):
     #: 30%, which is what the round-1 build had.
     est_cost: Decimal = Field(default=Decimal("0"), ge=0)
 
+    #: Sub-description under the label, one point per line. Printed, never summed.
+    details: str | None = Field(default=None, max_length=2000)
+    #: Quantity as the client reads it ("1 package", "5 days"). Printed, never multiplied.
+    qty_label: str | None = Field(default=None, max_length=60)
+
 
 class QuotationLineOut(Schema):
     line_no: int
     label: str
     amount: MoneyStr
     est_cost: MoneyStr
+    details: str | None = None
+    qty_label: str | None = None
 
 
 class QuotationCreate(BaseModel):

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   FileSignature, Plus, Send, Check, Download, X, ArrowRight, Ban, Pencil,
-  FileCog, CalendarClock, Wand2, AlertTriangle,
+  FileCog, CalendarClock, Wand2, AlertTriangle, Palette,
 } from 'lucide-react'
 import {
   ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, Cell,
@@ -21,6 +21,8 @@ import {
 } from '../lib/billing'
 import { DEFAULT_TEMPLATE, resolveTemplate } from '../store/seed'
 import TemplateManager from '../components/TemplateManager'
+import DocumentSettingsModal from '../components/DocumentSettingsModal'
+import { canDo } from '../lib/roles'
 import { useT } from '../i18n'
 
 const qValue = (q) => q.lineItems.reduce((a, l) => a + l.amount, 0)
@@ -29,6 +31,9 @@ const qMargin = (q) => {
   const v = qValue(q)
   return v ? ((v - qCost(q)) / v) * 100 : 0
 }
+
+// Fields of a line that are words, not money.
+const TEXT_FIELDS = new Set(['label', 'details', 'qtyLabel'])
 
 // Each line carries a sell price AND an estimated cost. Without a cost there is
 // no margin to calculate — which is why the old modal could only show a
@@ -243,7 +248,10 @@ function QuoteModal({ onClose, quote }) {
   const [template, setTemplate] = useState(quote?.template ?? DEFAULT_TEMPLATE)
   const [items, setItems] = useState(
     quote?.lineItems?.length
-      ? quote.lineItems.map((l) => ({ label: l.label, amount: l.amount, estCost: l.estCost || 0 }))
+      ? quote.lineItems.map((l) => ({
+        label: l.label, amount: l.amount, estCost: l.estCost || 0,
+        details: l.details || '', qtyLabel: l.qtyLabel || '',
+      }))
       : DEFAULT_ITEMS
   )
 
@@ -257,8 +265,10 @@ function QuoteModal({ onClose, quote }) {
   const scheduleError = validateSchedule(stages, total)
 
   const setField = (i, key, v) =>
-    setItems((arr) => arr.map((l, idx) => (idx === i ? { ...l, [key]: key === 'label' ? v : Number(v) || 0 } : l)))
-  const addItem = () => setItems((arr) => [...arr, { label: '', amount: 0, estCost: 0 }])
+    setItems((arr) => arr.map((l, idx) => (
+      idx === i ? { ...l, [key]: TEXT_FIELDS.has(key) ? v : Number(v) || 0 } : l
+    )))
+  const addItem = () => setItems((arr) => [...arr, { label: '', amount: 0, estCost: 0, details: '', qtyLabel: '' }])
   const removeItem = (i) => setItems((arr) => (arr.length > 1 ? arr.filter((_, idx) => idx !== i) : arr))
 
   const submit = () => {
@@ -390,6 +400,26 @@ function QuoteModal({ onClose, quote }) {
                 <X size={14} />
               </button>
             </div>
+            {/* Printed under the scope on the PDF. Neither is used in any total. */}
+            <div className="col-span-12 sm:col-span-9">
+              <textarea
+                value={l.details || ''}
+                onChange={(e) => setField(i, 'details', e.target.value)}
+                rows={2}
+                maxLength={2000}
+                placeholder={t('Details under this line (optional, one per row)')}
+                className="w-full rounded-lg border border-white/10 bg-navy-900 p-2 text-xs text-white/75 focus:border-gold/50 outline-none"
+              />
+            </div>
+            <div className="col-span-12 sm:col-span-3">
+              <TextInput
+                value={l.qtyLabel || ''}
+                onChange={(e) => setField(i, 'qtyLabel', e.target.value)}
+                maxLength={60}
+                placeholder={t('Qty, e.g. 2 days')}
+                className="text-xs"
+              />
+            </div>
           </div>
         )
       })}
@@ -434,6 +464,7 @@ export default function Quotations() {
   const [modal, setModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [managingTemplates, setManagingTemplates] = useState(false)
+  const [docLook, setDocLook] = useState(false)
 
   const pipeline = quotations.filter((q) => q.status !== 'Declined').reduce((a, q) => a + qValue(q), 0)
   const won = quotations.filter((q) => q.status === 'Accepted').reduce((a, q) => a + qValue(q), 0)
@@ -446,6 +477,11 @@ export default function Quotations() {
         subtitle="Sales drafts a quote, sends it, and on client acceptance the system generates the MoU and pushes it to Finance as a ready deal — the very front of the pipeline."
         actions={
           <>
+            {canDo(role, 'edit_document_settings') && (
+              <button onClick={() => setDocLook(true)} className="btn-ghost">
+                <Palette size={15} /> {t('Document look')}
+              </button>
+            )}
             <button onClick={() => setManagingTemplates(true)} className="btn-ghost">
               <FileCog size={15} /> {t('Manage Templates')}
             </button>
@@ -561,6 +597,7 @@ export default function Quotations() {
       </div>
 
       {managingTemplates && <TemplateManager onClose={() => setManagingTemplates(false)} />}
+      {docLook && <DocumentSettingsModal onClose={() => setDocLook(false)} />}
       {modal && <QuoteModal onClose={() => setModal(false)} />}
       {editing && (
         <QuoteModal

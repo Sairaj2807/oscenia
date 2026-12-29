@@ -228,6 +228,9 @@ ACTIONS: dict[str, str] = {
     "manage_workspace": "Set division and role, and who works on a project",
     "manage_users": "Create and manage user accounts",
     "manage_campaigns": "Prepare, export and mark marketing campaigns",
+    "edit_document_settings": (
+        "Change how printed documents look (logo, colours, bank box, signatures)"
+    ),
 }
 
 ROLE_ACTIONS: dict[Role, str | frozenset[str]] = {
@@ -253,6 +256,7 @@ ROLE_ACTIONS: dict[Role, str | frozenset[str]] = {
             "manage_stock",
             "add_stock",
             "manage_do",
+            "edit_document_settings",
         }
     ),
     # The restriction that matters: a PM may request, never approve or pay.
