@@ -17,9 +17,11 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import CurrentUser, require_action
+from app.core.errors import NotFound
 from app.core.schemas import Schema
 from app.db.session import SessionDep
-from app.domain.masters.models import DocumentSettings, User
+from app.domain.masters.document_look import DEFAULT_LOOK
+from app.domain.masters.models import DocumentLookVersion, DocumentSettings, User
 
 router = APIRouter(prefix="/document-settings", tags=["document settings"])
 
@@ -184,6 +186,17 @@ async def get_document_settings(session: AsyncSession) -> DocumentSettings:
 async def read_document_settings(session: SessionDep, user: CurrentUser) -> DocumentSettingsOut:
     """Read by every screen that prints a PDF, so any login with a business module may call it."""
     return DocumentSettingsOut.model_validate(await get_document_settings(session))
+
+
+@router.get("/versions/{version_id}", response_model=DocumentSettingsOut)
+async def read_document_look_version(
+    session: SessionDep, user: CurrentUser, version_id: int
+) -> DocumentSettingsOut:
+    """The look a document was issued with. Read-only: versions are never edited."""
+    version = await session.get(DocumentLookVersion, version_id)
+    if version is None:
+        raise NotFound("That document look does not exist.")
+    return DocumentSettingsOut.model_validate({**DEFAULT_LOOK, **version.data})
 
 
 @router.patch("", response_model=DocumentSettingsOut)

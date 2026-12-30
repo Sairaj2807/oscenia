@@ -11,6 +11,7 @@ import { planDpConfirm } from '../lib/postings'
 import { CLIENT_MONEY, confirmDpBody } from '../lib/apiPostings'
 import { daysUntil, formatDate } from '../lib/format'
 import { invoicePDF } from '../lib/pdf'
+import { printWithLook } from '../lib/printLook'
 import { useT } from '../i18n'
 
 // One accepted quotation awaiting its down payment.
@@ -261,7 +262,7 @@ export default function Finance() {
                 <td className="td text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
-                      onClick={() => invoicePDF(i, proj?.name, proj?.client)}
+                      onClick={() => printWithLook(i.docLookId, () => invoicePDF(i, proj?.name, proj?.client))}
                       className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-gold-light"
                     >
                       <Download size={13} /> PDF

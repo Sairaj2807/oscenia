@@ -19,18 +19,22 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any
 
 from fastapi import Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.errors import Conflict, Invalid
+from app.core.errors import Conflict, Invalid, NotFound
+from app.core.money import money
 from app.domain.ar import quotations
 from app.domain.ar.models import (
+    Client,
     Invoice,
     InvoiceStatus,
     Project,
+    ProjectStageHistory,
     QuotationStage,
     Stage,
     StageAnchor,
@@ -42,6 +46,7 @@ from app.domain.assets.models import (
     InventoryStatus,
 )
 from app.domain.audit.service import record_audit, snapshot
+from app.domain.ledger.numbering import next_document_no
 from app.domain.masters.models import User
 
 PROJECT_AUDIT = ("name", "division", "event_date")
@@ -56,6 +61,53 @@ class ProjectEdit:
     delivery_orders_updated: int = 0
     items_updated: int = 0
     warnings: list[str] = field(default_factory=list)
+
+
+async def create_project(
+    session: AsyncSession,
+    *,
+    name: str,
+    client_id: uuid.UUID,
+    division: str,
+    event_date: date | None,
+    contract_value: Decimal,
+    estimated_cost: Decimal,
+    actor: User,
+    on: date,
+    request: Request | None = None,
+) -> Project:
+    """Add a project by hand. It has no quotation and no invoices; it starts at the first stage."""
+    clean = " ".join(name.split())
+    if not clean:
+        raise Invalid("A project needs a name.")
+    if await session.get(Client, client_id) is None:
+        raise NotFound("There is no such client.")
+    project = Project(
+        project_no=await next_document_no(session, "project"),
+        name=clean[:200],
+        client_id=client_id,
+        quotation_id=None,
+        stage=Stage.DP_PAID,
+        stage_since=on,
+        division=" ".join(division.split())[:64] or "Sales",
+        contract_value=money(contract_value),
+        estimated_cost=money(estimated_cost),
+        event_date=event_date,
+    )
+    session.add(project)
+    await session.flush()
+    session.add(
+        ProjectStageHistory(
+            project_id=project.id, stage=Stage.DP_PAID, entered_on=on, by_user_id=actor.id
+        )
+    )
+    await record_audit(
+        session, actor=actor, action="project.create", entity_type="project",
+        entity_id=project.id, after=snapshot(project, PROJECT_AUDIT),
+        detail={"project_no": project.project_no, "manual": True}, request=request,
+    )  # fmt: skip
+    await session.flush()
+    return project
 
 
 async def edit_project(

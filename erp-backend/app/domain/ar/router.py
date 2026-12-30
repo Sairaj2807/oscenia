@@ -43,6 +43,7 @@ from app.domain.ar.schemas import (
     PaymentRequest,
     PostingLineOut,
     PresetOut,
+    ProjectCreate,
     ProjectEditOut,
     ProjectOut,
     ProjectPatch,
@@ -571,6 +572,21 @@ async def list_projects(session: SessionDep, user: CurrentUser) -> list[ProjectO
         item.pm_name = pm_name
         out.append(item)
     return out
+
+
+@router.post("/projects", response_model=ProjectOut, status_code=status.HTTP_201_CREATED)
+async def create_project(
+    session: SessionDep, clock: ClockDep, user: ManagesWorkspace, body: ProjectCreate,
+    request: Request,
+) -> ProjectOut:  # fmt: skip
+    """Add a project by hand (``manage_workspace``: CEO, PM): one that has no quotation or down
+    payment behind it. It starts at the first stage with no invoices."""
+    project = await project_edit.create_project(
+        session, name=body.name, client_id=body.client_id, division=body.division,
+        event_date=body.event_date, contract_value=body.contract_value,
+        estimated_cost=body.estimated_cost, actor=user, on=clock.today(), request=request,
+    )  # fmt: skip
+    return await _project_out(session, project)
 
 
 @router.get("/projects/{project_id}", response_model=ProjectOut)

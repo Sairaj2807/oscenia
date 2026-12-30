@@ -168,8 +168,9 @@ function signatureRow(doc, y, { extra = [] } = {}) {
   const perRow = 3
   const colW = 178 / perRow
   for (let start = 0; start < people.length; start += perRow) {
-    y = ensureRoom(doc, y, 44)
     const row = people.slice(start, start + perRow)
+    const rowH = row.some((p) => p.writeIn) ? 54 : 44
+    y = ensureRoom(doc, y, rowH)
     const lineY = y + 26
     row.forEach((p, i) => {
       const x = 16 + i * colW + 4
@@ -191,7 +192,15 @@ function signatureRow(doc, y, { extra = [] } = {}) {
       doc.setFontSize(8)
       doc.setTextColor(...GREY)
       doc.text(String(p.label || ''), x, lineY + 4.5)
-      if (p.name) {
+      if (p.writeIn) {
+        // The other party signs by hand: leave lines to write their name and title (and the date).
+        doc.setDrawColor(190, 190, 190)
+        ;['Name', 'Title', 'Date'].forEach((what, k) => {
+          const yy = lineY + 11 + k * 6.5
+          doc.text(`${what}:`, x, yy)
+          doc.line(x + 11, yy + 0.8, x + w, yy + 0.8)
+        })
+      } else if (p.name) {
         doc.setFont('helvetica', 'bold')
         doc.setTextColor(60, 60, 60)
         doc.text(String(p.name), x, lineY + 9)
@@ -202,7 +211,7 @@ function signatureRow(doc, y, { extra = [] } = {}) {
         doc.text(String(p.title), x, lineY + 13)
       }
     })
-    y += 44
+    y += rowH
   }
   doc.setFont('helvetica', 'normal')
   return y
@@ -597,23 +606,19 @@ export function quotationPDF(q, template, schedule) {
   const people = getBrand().signatories
   if (people.length) {
     // Signatories saved in the document settings. An agreement adds the client's blank block.
+    // The client's block is on every copy (draft, sent or accepted): it is signed by hand, with
+    // lines to write their name, title and the date.
     y = signatureRow(doc, y + 8, {
-      extra: accepted ? [{ label: tpl.signatory, name: '', title: '', signature: null }] : [],
+      extra: [{ label: tpl.signatory || 'Client', writeIn: true, signature: null }],
     })
-  } else if (accepted) {
-    y = ensureRoom(doc, y + 18, 16)
-    doc.setDrawColor(120, 120, 120)
-    doc.line(20, y, 80, y)
-    doc.line(120, y, 180, y)
-    doc.setFontSize(8)
-    doc.setTextColor(...GREY)
-    doc.text('For Oscenia Events', 20, y + 5)
-    doc.text(`${tpl.signatory}`, 120, y + 5)
-    doc.setTextColor(...GOLD)
-    doc.setFont('helvetica', 'italic')
-    doc.setFontSize(12)
-    doc.text(q.createdBy, 30, y - 3)
-    doc.setFont('helvetica', 'normal')
+  } else {
+    // No saved signatories: Oscenia's line (named once accepted) and the client's write-in block.
+    y = signatureRow(doc, y + 8, {
+      extra: [
+        { label: 'For Oscenia Events', name: accepted ? q.createdBy : '', signature: null },
+        { label: tpl.signatory || 'Client', writeIn: true, signature: null },
+      ],
+    })
   }
 
   footer(doc, accepted ? `This agreement is binding upon down-payment. Template: ${tpl.label}.` : tpl.validity)

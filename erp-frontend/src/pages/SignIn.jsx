@@ -40,7 +40,7 @@ export default function SignIn() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="eyebrow mb-2">Oscenia</div>
-          <h1 className="font-display text-3xl text-white">Finance &amp; Operations</h1>
+          <h1 className="font-display text-3xl text-white">Oscenia Workspace</h1>
           <p className="mt-2 text-sm text-white/45">Sign in to continue.</p>
         </div>
 

@@ -220,6 +220,9 @@ class QuotationOut(Schema):
     margin: Decimal
     schedule: list[ResolvedStageOut]
 
+    #: The document look frozen when it was sent; null for a draft (which follows the current look).
+    doc_look_id: int | None = None
+
 
 # --- MoU templates ----------------------------------------------------------
 
@@ -342,6 +345,18 @@ class ProjectPatch(BaseModel):
     event_date: date | None = None
 
 
+class ProjectCreate(BaseModel):
+    """A project added by hand, with no quotation behind it (work that never went through the
+    quote → down-payment path). It starts at the first stage and has no invoices."""
+
+    name: str = Field(min_length=1, max_length=200)
+    client_id: uuid.UUID
+    division: str = Field(default="Sales", min_length=1, max_length=64)
+    event_date: date | None = None
+    contract_value: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
+    estimated_cost: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
+
+
 class ProjectEditOut(Schema):
     project: ProjectOut
     #: What a changed event date carried with it (see ``ar/project_edit.py``).
@@ -383,6 +398,8 @@ class InvoiceOut(Schema):
     issued_at: date | None
     last_paid_at: date | None
     recognition_entry_id: uuid.UUID | None
+    #: The document look frozen when it was raised; null while Scheduled.
+    doc_look_id: int | None = None
 
     #: Derived from the ledger, never stored — storing them invites the drift the
     #: Receivables reconciliation badge exists to detect.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, ChevronLeft, KanbanSquare, GanttChartSquare, XCircle, Ban } from 'lucide-react'
+import { ChevronRight, ChevronLeft, KanbanSquare, GanttChartSquare, XCircle, Ban, Plus } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { STAGES } from '../store/seed'
 import { PageHeader, money, money2, Card, Badge, ActionButton, Field, Select } from '../components/ui'
@@ -327,6 +327,56 @@ function CancelProjectModal({ project, onClose }) {
   )
 }
 
+// A project added by hand: work that never went through quotation → down payment. It starts at the
+// first column with no invoices; money can be raised against it from Finance afterwards.
+function AddProjectModal({ onClose }) {
+  const clients = useStore((s) => s.clients)
+  const addProject = useStore((s) => s.addProject)
+  const t = useT()
+  const [form, setForm] = useState({ name: '', clientUuid: '', division: 'Sales', eventDate: '', contractValue: '', estimatedCost: '' })
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const box = 'mt-1 w-full rounded-lg border border-white/10 bg-navy-950 px-2.5 py-2 text-sm text-white/85 outline-none focus:border-gold/50'
+  const label = 'text-[11px] uppercase tracking-wider text-white/35'
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    const out = await addProject(form)
+    setBusy(false)
+    if (out?.ok !== false) onClose()
+  }
+  return (
+    <Modal title="Add project" subtitle="Without a quotation or down payment" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-3">
+        <label className="block"><span className={label}>{t('Name')}</span>
+          <input value={form.name} onChange={set('name')} required maxLength={200} autoFocus className={box} placeholder={t('e.g. Company A Gala Dinner')} /></label>
+        <label className="block"><span className={label}>{t('Client')}</span>
+          <select value={form.clientUuid} onChange={set('clientUuid')} required className={box}>
+            <option value="">{t('Choose a client')}</option>
+            {clients.filter((c) => c.uuid).map((c) => <option key={c.uuid} value={c.uuid}>{c.name}</option>)}
+          </select></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block"><span className={label}>{t('Division')}</span>
+            <select value={form.division} onChange={set('division')} className={box}>
+              {DIVISIONS.map((d) => <option key={d} value={d}>{t(d)}</option>)}
+            </select></label>
+          <label className="block"><span className={label}>{t('Event date')}</span>
+            <input type="date" value={form.eventDate} onChange={set('eventDate')} className={box} /></label>
+          <label className="block"><span className={label}>{t('Contract value')}</span>
+            <input type="number" min="0" step="any" value={form.contractValue} onChange={set('contractValue')} className={box} placeholder="0" /></label>
+          <label className="block"><span className={label}>{t('Estimated cost')}</span>
+            <input type="number" min="0" step="any" value={form.estimatedCost} onChange={set('estimatedCost')} className={box} placeholder="0" /></label>
+        </div>
+        <p className="text-[11px] text-white/40">{t('The project starts in the first column. No invoices are created; raise them from Finance.')}</p>
+        <div className="flex justify-end gap-2 pt-1">
+          <button type="button" className="btn-ghost text-xs" onClick={onClose}>{t('Cancel')}</button>
+          <button type="submit" className="btn-gold text-xs" disabled={busy || !form.name.trim() || !form.clientUuid}>{t('Add project')}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 export default function Projects() {
   const projects = useStore((s) => s.projects)
   const advanceStage = useStore((s) => s.advanceStage)
@@ -339,6 +389,7 @@ export default function Projects() {
   const [view, setView] = useState('board')
   const [division, setDivision] = useState('All')
   const [cancelling, setCancelling] = useState(null)
+  const [adding, setAdding] = useState(false)
 
   const live = projects.filter((p) => !p.cancelled)
   const cancelled = projects.filter((p) => p.cancelled)
@@ -357,6 +408,10 @@ export default function Projects() {
         title="Projects — Pipeline Board"
         subtitle="Kanban across the seven production milestones. Drag a card between columns to move a project, or use the arrows on each card. New projects appear automatically when a down payment is confirmed in Finance."
         actions={
+          <div className="flex flex-wrap items-center gap-2">
+          <ActionButton action="manage_workspace" role={role} onClick={() => setAdding(true)} className="btn-gold text-sm">
+            <Plus size={15} /> {t('Add project')}
+          </ActionButton>
           <div className="flex rounded-lg border border-white/15 overflow-hidden">
             <button onClick={() => setView('board')} className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm ${view === 'board' ? 'bg-gold text-navy-950' : 'text-white/60 hover:text-white'}`}>
               <KanbanSquare size={15} /> {t('Board')}
@@ -364,6 +419,7 @@ export default function Projects() {
             <button onClick={() => setView('timeline')} className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm ${view === 'timeline' ? 'bg-gold text-navy-950' : 'text-white/60 hover:text-white'}`}>
               <GanttChartSquare size={15} /> {t('Timeline')}
             </button>
+          </div>
           </div>
         }
       />
@@ -419,6 +475,7 @@ export default function Projects() {
         </Card>
       )}
 
+      {adding && <AddProjectModal onClose={() => setAdding(false)} />}
       {cancelling && <CancelProjectModal project={cancelling} onClose={() => setCancelling(null)} />}
     </div>
   )

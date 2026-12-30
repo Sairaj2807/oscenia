@@ -300,3 +300,20 @@ class DocumentSettings(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class DocumentLookVersion(Base):
+    """A frozen copy of the document look, taken when a document is issued.
+
+    A quotation that was sent, or an invoice that was raised, must print the way it did the day it
+    went out, however the company's look changes afterwards. So issuing stamps the document with
+    the id of one of these rows. Identical looks share a row (``digest`` is unique), so changing
+    nothing stores nothing, and the pictures are kept once, not once per document.
+    """
+
+    __tablename__ = "document_look_versions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    digest: Mapped[str] = mapped_column(String(64), unique=True)
+    data: Mapped[dict] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -39,6 +39,7 @@ from app.domain.ledger.models import EntryApplication, JournalEntry, JournalLine
 from app.domain.ledger.numbering import next_document_no
 from app.domain.ledger.overrides import SubmittedLine, apply_line_override, net_movement
 from app.domain.ledger.posting import LineIn, SourceIn, post_entry, reverse_entry
+from app.domain.masters.document_look import stamp_version
 from app.domain.masters.models import User
 from app.domain.reports.queries import open_items
 from app.domain.reports.statements import tax_config, withholding
@@ -178,6 +179,9 @@ async def issue(
     invoice.recognition_entry_id = entry.id
     invoice.status = InvoiceStatus.UNPAID
     invoice.issued_at = on
+    # The document is frozen as it looks today: a later change to the logo, bank box or signatures
+    # must not rewrite an invoice that has already gone out.
+    invoice.doc_look_id = await stamp_version(session)
     # Defaults to the recording date, so an invoice raised the day it is dated needs no
     # second date entered — the common case stays one click.
     invoice.document_date = document_date or on

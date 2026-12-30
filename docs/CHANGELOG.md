@@ -3,6 +3,19 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## Not deployed yet (branch `feature/document-look-versions`, 30 Dec 2026): issued documents keep their look
+Client feedback: editing the Document look changed every quotation and invoice already issued; the client's
+signature block had no place to write a title; and it was missing from draft and sent quotations.
+- Backend + database (Alembic `a5d8f0b2c374` after `z4c7e9a1b263`): `document_look_versions`, `quotations.doc_look_id`
+  (set on send / accept) and `invoices.doc_look_id` (set on issue); the migration freezes everything already sent or
+  raised at today's look. `GET /document-settings/versions/{id}`. Backup first.
+- ERP: PDFs for sent quotations and raised invoices are drawn from their frozen look; the client block (Name, Title,
+  Date write-in lines) prints on every quotation copy. Tests: backend 2631 passed (4 new), `npm run verify` passed.
+- Team Chat for the CEO (Alembic `b6e9a1c3d485`, same release): every active CEO login without a workspace persona
+  becomes the workspace PM (so the CEO can open Chat and create company channels and invite-only groups), and a
+  company `#general` channel (open to everyone in the workspace) is created if none exists. Staff still need to be
+  put in the workspace on the Users page to see it.
+
 ## 30 Dec 2026 (22:44 IST): Payment information box also on quotations and MoUs (ERP only)
 - Client request: the bank box (bank, account name, account no.) that invoices print now also prints on quotations
   and the accepted MoU, under the payment schedule, whenever a bank field is filled in under Document look.

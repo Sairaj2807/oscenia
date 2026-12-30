@@ -66,6 +66,7 @@ _SHARED: Final[tuple[str, ...]] = (
     "GET /projects/{project_id}/budget",
     "GET /projects/{project_id}/incentives",
     "GET /document-settings",
+    "GET /document-settings/versions/{version_id}",
     "GET /settings",
     "GET /tags",
     "GET /tax-config",
