@@ -42,6 +42,7 @@ do not deploy from them. A `.git` at that workspace root must not be committed o
 | 14 Dec | Camera QR scanner on Events > Check-in (ERP) | same |
 | 18 Dec | Seamless client-logo marquee; Services tiles and case hero fit phones and tablets (website) | same |
 | 28 Dec | Quotation client is picked from a list (ERP) | same, and [Quotation-Guide](./Quotation-Guide.md) |
+| 30 Dec | Issued documents keep their look; client signature block with Name/Title/Date; CEO in Team Chat with a company #general; Add project by hand; "Oscenia Workspace" name (ERP + backend, migrations `a5d8f0b2c374`, `b6e9a1c3d485`) | [CHANGELOG](./CHANGELOG.md), [Document-Look](./Document-Look.md) |
 | 29 Dec | Document look: logo, colours, bank box, contacts, signatures on invoices and quotations; quotation line details and quantity (ERP + backend, migration `z4c7e9a1b263`) | [Document-Look](./Document-Look.md), [CHANGELOG](./CHANGELOG.md) |
 Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP) and
 [Quotation-Guide](./Quotation-Guide.md) (creating and sending a quotation, step by step).

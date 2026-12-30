@@ -3,7 +3,15 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
-## Not deployed yet (branch `feature/document-look-versions`, 30 Dec 2026): issued documents keep their look
+## 30 Dec 2026 (23:33 IST): Issued documents keep their look, chat for the CEO, add project by hand, "Oscenia Workspace"
+Code `7ca108a` on `main`. Backup `/srv/oscenia/backups/before-look-versions-chat-projects-20261230-233201.sql.gz`.
+Alembic head `b6e9a1c3d485`. Live release `20261230-233254` (ERP bundle `index-EP5812b9.js`); rollback target
+`20261230-224400`. Smoke test 11/11; `fyers_v2` untouched. After the migration: 2 CEO logins are workspace PMs
+(M-05, M-06), company `#general` exists, 3 sent/accepted quotations were frozen to the look in force.
+- **Add project by hand:** `POST /projects` (CEO, PM) and an **Add project** button on the Projects board. No quotation
+  or invoices; starts at the first stage. Audit action `project.create`.
+- **Names:** the sign-in heading reads "Oscenia Workspace" (was "Finance & Operations"); the sidebar subtitle reads
+  "OSCENIA WORKSPACE" (was "ERP · OPERATIONS").
 Client feedback: editing the Document look changed every quotation and invoice already issued; the client's
 signature block had no place to write a title; and it was missing from draft and sent quotations.
 - Backend + database (Alembic `a5d8f0b2c374` after `z4c7e9a1b263`): `document_look_versions`, `quotations.doc_look_id`
