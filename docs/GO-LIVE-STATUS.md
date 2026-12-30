@@ -54,6 +54,8 @@ inboxes path has not been exercised end to end (only the SMTP login was tested, 
   Built from the client's invoice-generator reference. **Open:** the bank and contact fields and the signatures are
   empty until the client enters them; not yet tried by a real user on live; PO, delivery order, voucher and P&L PDFs
   take the colours, logo and footer but have no payment box or signature row. See [Document-Look.md](Document-Look.md).
+  The client-facing Quotation guide PDF was rebuilt on 29 Dec (8 pages: adds line details/qty, Document look, sample
+  invoice and agreement); it lives in the workspace folder, not in git, and the 28 Dec version is kept beside it.
 - The test scripts and before/after pictures for the marquee and the tile fix are kept outside git, in the
   workspace folder next to the repo (`marquee-fix-evidence`, `mobile-tile-fix-evidence`).
 

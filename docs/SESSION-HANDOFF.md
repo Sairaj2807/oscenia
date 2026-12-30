@@ -45,7 +45,10 @@ do not deploy from them. A `.git` at that workspace root must not be committed o
 | 29 Dec | Document look: logo, colours, bank box, contacts, signatures on invoices and quotations; quotation line details and quantity (ERP + backend, migration `z4c7e9a1b263`) | [Document-Look](./Document-Look.md), [CHANGELOG](./CHANGELOG.md) |
 Also written: [Project-Workflow](./Project-Workflow.md) (how a project moves through the ERP) and
 [Quotation-Guide](./Quotation-Guide.md) (creating and sending a quotation, step by step).
-PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`.
+PDFs of the guides are generated from these markdown files with `docs/build-pdfs.py`. The client-facing Quotation
+guide PDF (with screenshots) is different: it was made from hand-written HTML printed by headless Edge, with
+sample-data screenshots from an offline demo build (`VITE_DEMO_MODE=on`), and is kept outside git. Rebuild it when the
+quotation screens or the Document look change. [Document-Look](./Document-Look.md) is the page for the 29 Dec feature.
 
 ## Habits the owner expects
 - "Answer in chat" means plan or explain in chat, do not build yet; "go ahead" approves the plan given.
