@@ -3,6 +3,14 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 30 Dec 2026 (22:38 IST): Neater facts block on every PDF (ERP only)
+- Client feedback: the Invoice No. / Project / Bill To / Due block looked untidy because label and value were one
+  string. Labels now sit in a grey column and values line up in a second column (`infoBlock` in
+  `erp-frontend/src/lib/pdf.js`), on invoices, quotations and MoUs, delivery orders, purchase orders, journal vouchers,
+  P&L and the vendor attachment page. No backend or database change (Alembic stays `z4c7e9a1b263`).
+- Live release `20261230-223812` (ERP bundle `index-DnRl6UOn.js`); rollback target `20261229-184146`. Smoke test
+  11/11; `fyers_v2` untouched. Code `5c2aded` on `main`.
+
 ## 29 Dec 2026 (18:41 IST): Document look + richer quotation lines (ERP and backend)
 Built from the client's invoice-generator reference. Backend plus ERP release, Alembic `y3b6d8f0a152` ->
 `z4c7e9a1b263`. Backup `/srv/oscenia/backups/before-document-look-20261229-184004.sql.gz`. Live release
