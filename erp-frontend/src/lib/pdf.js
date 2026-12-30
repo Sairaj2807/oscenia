@@ -572,6 +572,9 @@ export function quotationPDF(q, template, schedule) {
   doc.text(money(stages.reduce((a, st) => a + st.amount, 0)), 190, y, { align: 'right' })
   doc.setFont('helvetica', 'normal')
 
+  // Where to pay: the same box as on the invoice, right under the schedule it belongs to.
+  if (getBrand().hasBank) y = paymentBox(doc, y + 8) - 8
+
   // Template clauses.
   y += 12
   doc.setFontSize(9)
