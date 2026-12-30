@@ -3,6 +3,17 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 30 Dec 2026 (22:44 IST): Payment information box also on quotations and MoUs (ERP only)
+- Client request: the bank box (bank, account name, account no.) that invoices print now also prints on quotations
+  and the accepted MoU, under the payment schedule, whenever a bank field is filled in under Document look.
+  `erp-frontend/src/lib/pdf.js`. Code `a0a4d3b` on `main`. Live release `20261230-224400` (ERP bundle
+  `index-DDvrNpTK.js`); rollback target `20261230-223812`. Smoke test 11/11; `fyers_v2` untouched.
+- **Incident, about 1 minute:** the first attempt returned HTTP 500 on the whole site. The shipping script pruned old
+  releases with `ls -1dt | tail -n +5`, which sorts by modification time; `cp -a` keeps the source folder's old time,
+  so the brand-new release sorted as "oldest", was deleted, and the `site` link pointed at nothing. Fixed by
+  re-pointing `site` at `20261230-223812` (instant), then shipping again. The script now prunes by name, keeps five,
+  and never removes the live release.
+
 ## 30 Dec 2026 (22:38 IST): Neater facts block on every PDF (ERP only)
 - Client feedback: the Invoice No. / Project / Bill To / Due block looked untidy because label and value were one
   string. Labels now sit in a grey column and values line up in a second column (`infoBlock` in

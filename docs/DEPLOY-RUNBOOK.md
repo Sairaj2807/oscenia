@@ -66,6 +66,10 @@ afterwards. The 14 and 18 Dec releases (website-only, and ERP-only: copy the cur
    `REMOTE` block, run it, confirm `alembic current` shows the new head, then an ERP-only static release. On
    Windows, plain `tar -czf` is right for the static tarball (`--force-local` is GNU-only and fails there); if a
    shipping script stops part-way it may leave an unlinked copy in `/var/www/oscenia/releases/`: remove it.
+   **Never prune old releases with `ls -1dt ... | tail -n +N`** (30 Dec 2026, one minute of HTTP 500): `cp -a` keeps
+   the source folder's old modification time, so a new release can sort as the oldest and be deleted while `site` points
+   at it. Sort by name and exclude `readlink -f /var/www/oscenia/site`: `ls -1d releases/* | sort | head -n -5 | grep -vxF "$LIVE"`.
+   `ship-static.sh` still has the old `ls -1dt` line; fix it before using that script.
 3. Website only: `npx vite build` in `website/`; pack **only `index.html` and `assets/`** if `public/` did not change
    (`tar --force-local -czf x.tgz index.html assets`, run from `dist/`; the full `dist` is ~130 MB of video);
    upload; on the server `cp -a` the current release to a new timestamped folder, delete its `assets/` and

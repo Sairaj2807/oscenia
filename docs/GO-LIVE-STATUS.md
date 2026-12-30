@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| Live release (static files) | `/var/www/oscenia/releases/20261230-223812` (neater PDF facts block; ERP bundle `index-DnRl6UOn.js`; previous, the rollback target: `20261229-184146` document look, then `20261228-160640`, `20261218-155441`). Backend code was also replaced on 29 Dec (previous copy `/srv/oscenia/erp-backend.prev`); Nginx unchanged |
+| Live release (static files) | `/var/www/oscenia/releases/20261230-224400` (payment box on quotations; ERP bundle `index-DDvrNpTK.js`; previous, the rollback target: `20261230-223812` neater PDF facts block, then `20261229-184146` document look, then `20261228-160640`, `20261218-155441`). Backend code was also replaced on 29 Dec (previous copy `/srv/oscenia/erp-backend.prev`); Nginx unchanged |
 | Alembic head on the server | `z4c7e9a1b263` (document_settings table, quotation line details and qty label). Before it: `y3b6d8f0a152` (website categories, logos, testimonials, inquiries). Chain before that: `x2a5c7e9f041` website admin, `w1f4b6d8e930` roles, `v9e3a5c7d829` role permissions |
 | ERP roles | six: CEO, Operation & Finance, Marketing & Client Relations, Experience Design & Editing, Project Manager, Team Member. See [Roles-and-Permissions.md](Roles-and-Permissions.md) |
 | Website admin | `/admin`, separate accounts (Services projects, client logos, testimonials). One admin: `madocks.ai@gmail.com`. See [Website-Admin-Guide.md](Website-Admin-Guide.md) |

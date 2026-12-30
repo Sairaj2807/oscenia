@@ -36,6 +36,9 @@ tar -C "$STAGE" -czf - . | ssh "$HOST" '
   mkdir -p "$R"
   tar -xzf - -C "$R"
   ln -sfn "$R" "$D/site.new" && mv -Tf "$D/site.new" "$D/site"
-  ls -1dt "$D"/releases/* | tail -n +4 | xargs -r rm -rf   # keep the last three
+  # keep the newest four by NAME (the timestamp), never the live one. Sorting by modification time is unsafe:
+  # copying a release keeps its old mtime, so a new release could sort as the oldest and be deleted (30 Dec 2026).
+  LIVE=$(readlink -f "$D/site")
+  ls -1d "$D"/releases/* | sort | head -n -4 | grep -vxF "$LIVE" | xargs -r rm -rf
   echo "live: $R"
 '
