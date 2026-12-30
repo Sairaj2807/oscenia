@@ -139,6 +139,21 @@ function paymentBox(doc, y) {
   return y + 36
 }
 
+// The facts block under the header (Invoice No., Project, Bill To...). Labels sit in one grey column and
+// the values line up in a second, so the block reads as a neat table whatever the label length. A value
+// too long for the column is cut to one line rather than running into the status stamp beside it.
+function infoBlock(doc, rows, x, y, { labelW = 28, valueW = 100, step = 7, size = 10 } = {}) {
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(size)
+  rows.forEach(([label, value], i) => {
+    const yy = y + i * step
+    doc.setTextColor(...GREY)
+    doc.text(label, x, yy)
+    doc.setTextColor(40, 40, 40)
+    doc.text(doc.splitTextToSize(String(value ?? '-') || '-', valueW)[0], x + labelW, yy)
+  })
+}
+
 // Lightens a colour toward white (0 = unchanged, 1 = white).
 function tint(rgb, amount) {
   return rgb.map((c) => Math.round(c + (255 - c) * amount))
@@ -252,16 +267,18 @@ export function journalVoucherPDF(entry, {
   doc.setTextColor(...GREY)
   doc.text('VOUCHER NO.', 16, 53)
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(9)
-  doc.text(`Journal ref   ${entry.id}`, 16, 63)
-  doc.text(`${cash ? 'Payment date' : 'Posting date'}  ${entry.date}`, 16, 69)
-  doc.text(`Project ID    ${entry.project || '—'}`, 16, 75)
-  doc.text(`Project       ${projectName || '—'}`, 16, 81)
+  infoBlock(doc, [
+    ['Journal ref', entry.id],
+    [cash ? 'Payment date' : 'Posting date', entry.date],
+    ['Project ID', entry.project || '—'],
+    ['Project', projectName || '—'],
+  ], 16, 63, { labelW: 27, valueW: 62, step: 6, size: 9 })
 
-  doc.text(`${kind === 'cash-in' ? 'Received from' : kind === 'cash-out' ? 'Paid to' : 'Counterparty'}   ${counterparty || '—'}`, 110, 63)
-  if (cash) doc.text(`${kind === 'cash-in' ? 'Into account' : 'Source account'}  ${bankAccount || '—'}`, 110, 69)
-  doc.text(`Memo          ${doc.splitTextToSize(entry.memo || '—', 78)[0]}`, 110, cash ? 75 : 69)
+  infoBlock(doc, [
+    [kind === 'cash-in' ? 'Received from' : kind === 'cash-out' ? 'Paid to' : 'Counterparty', counterparty || '—'],
+    ...(cash ? [[kind === 'cash-in' ? 'Into account' : 'Source account', bankAccount || '—']] : []),
+    ['Memo', entry.memo || '—'],
+  ], 110, 63, { labelW: 27, valueW: 57, step: 6, size: 9 })
 
   // Status stamp. A reversed voucher must say so on its face — an unmarked
   // print of a reversed entry is a document that lies.
@@ -378,13 +395,13 @@ export function buildInvoiceDoc(inv, projectName, clientName) {
   const doc = new jsPDF()
   header(doc, 'INVOICE')
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`Invoice No.  ${inv.id}`, 16, 48)
-  doc.text(`Project ID   ${inv.project}`, 16, 55)
-  doc.text(`Project      ${projectName || '—'}`, 16, 62)
-  doc.text(`Bill To      ${clientName || inv.project}`, 16, 69)
-  doc.text(`Due          ${inv.due}`, 16, 76)
+  infoBlock(doc, [
+    ['Invoice No.', inv.id],
+    ['Project ID', inv.project],
+    ['Project', projectName || '—'],
+    ['Bill To', clientName || inv.project],
+    ['Due', inv.due],
+  ], 16, 48)
 
   // Status stamp
   doc.setDrawColor(...(inv.status === 'Paid' ? [40, 160, 100] : [200, 150, 40]))
@@ -440,13 +457,13 @@ export function quotationPDF(q, template, schedule) {
   }
   header(doc, accepted ? tpl.heading : 'QUOTATION')
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`Ref. No.     ${q.id}`, 16, 48)
-  doc.text(`Client       ${q.client}`, 16, 55)
-  doc.text(`Event        ${q.eventType}`, 16, 62)
-  doc.text(`Event Date   ${q.eventDate}`, 16, 69)
-  doc.text(`Prepared by  ${q.createdBy}`, 16, 76)
+  infoBlock(doc, [
+    ['Ref. No.', q.id],
+    ['Client', q.client],
+    ['Event', q.eventType],
+    ['Event Date', q.eventDate],
+    ['Prepared by', q.createdBy],
+  ], 16, 48)
 
   doc.setDrawColor(...(accepted ? [40, 160, 100] : [200, 150, 40]))
   doc.setTextColor(...(accepted ? [40, 160, 100] : [200, 150, 40]))
@@ -609,15 +626,15 @@ export function deliveryOrderPDF(order, projectName, signature = null) {
   const doc = new jsPDF()
   header(doc, 'DELIVERY ORDER')
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`DO No.       ${order.id}`, 16, 48)
-  doc.text(`Project ID   ${order.project}`, 16, 55)
-  doc.text(`Project      ${projectName || '—'}`, 16, 62)
   const lines = order.lines || []
   const unitCount = lines.reduce((a, l) => a + l.qty, 0)
-  doc.text(`Items        ${unitCount} equipment units`, 16, 69)
-  doc.text(`Status       ${order.status}`, 16, 76)
+  infoBlock(doc, [
+    ['DO No.', order.id],
+    ['Project ID', order.project],
+    ['Project', projectName || '—'],
+    ['Items', `${unitCount} equipment units`],
+    ['Status', order.status],
+  ], 16, 48)
 
   let y = 96
   doc.setFillColor(...NAVY)
@@ -693,22 +710,23 @@ export function purchaseOrderPDF(po, vendor, projectName) {
   const rate = vendor?.pph23Rate ?? 0
   const withheld = Math.round(total * (rate / 100))
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`PO No.       ${po.id}`, 16, 48)
-  doc.text(`Date         ${po.date}`, 16, 55)
-  doc.text(`Project ID   ${po.project}`, 16, 62)
-  doc.text(`Project      ${projectName || '-'}`, 16, 69)
-  doc.text(`Event date   ${po.eventDate || '-'}`, 16, 76)
+  infoBlock(doc, [
+    ['PO No.', po.id],
+    ['Date', po.date],
+    ['Project ID', po.project],
+    ['Project', projectName || '-'],
+    ['Event date', po.eventDate || '-'],
+  ], 16, 48, { labelW: 24, valueW: 62 })
 
   // Vendor block, including the details needed to actually pay them.
-  doc.setFontSize(9)
-  doc.text(`Vendor       ${vendor?.name || po.vendorId}`, 110, 48)
-  doc.text(`NPWP         ${vendor?.npwp || '-'}`, 110, 54)
-  doc.text(`Bank         ${vendor?.bank?.name || '-'}`, 110, 60)
-  doc.text(`Account      ${vendor?.bank?.account || '-'}`, 110, 66)
-  doc.text(`PIC          ${vendor?.pic?.name || '-'}`, 110, 72)
-  doc.text(`Phone        ${vendor?.pic?.phone || '-'}`, 110, 78)
+  infoBlock(doc, [
+    ['Vendor', vendor?.name || po.vendorId],
+    ['NPWP', vendor?.npwp || '-'],
+    ['Bank', vendor?.bank?.name || '-'],
+    ['Account', vendor?.bank?.account || '-'],
+    ['PIC', vendor?.pic?.name || '-'],
+    ['Phone', vendor?.pic?.phone || '-'],
+  ], 110, 48, { labelW: 20, valueW: 64, step: 6, size: 9 })
 
   let y = 96
   doc.setFillColor(...NAVY)
@@ -779,14 +797,14 @@ export function attachmentPDF(attachment, vendor) {
   const doc = new jsPDF()
   header(doc, String(attachment.kind || 'DOCUMENT').toUpperCase())
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`Document     ${attachment.name}`, 16, 48)
-  doc.text(`Type         ${attachment.kind || '-'}`, 16, 55)
-  doc.text(`Vendor       ${vendor?.name || '-'}`, 16, 62)
-  doc.text(`NPWP         ${vendor?.npwp || '-'}`, 16, 69)
-  doc.text(`PIC          ${vendor?.pic?.name || '-'}`, 16, 76)
-  doc.text(`Size on file ${attachment.size || '-'}`, 16, 83)
+  infoBlock(doc, [
+    ['Document', attachment.name],
+    ['Type', attachment.kind || '-'],
+    ['Vendor', vendor?.name || '-'],
+    ['NPWP', vendor?.npwp || '-'],
+    ['PIC', vendor?.pic?.name || '-'],
+    ['Size on file', attachment.size || '-'],
+  ], 16, 48, { valueW: 140 })
 
   doc.setDrawColor(200, 150, 40)
   doc.setFillColor(255, 250, 235)
@@ -818,10 +836,10 @@ export function pnlPDF({ heading, revenue, rows, grossProfit, margin }) {
   const doc = new jsPDF()
   header(doc, 'PROFIT & LOSS')
 
-  doc.setTextColor(60, 60, 60)
-  doc.setFontSize(10)
-  doc.text(`Statement    ${heading}`, 16, 48)
-  doc.text(`Generated    ${new Date().toISOString().slice(0, 10)}`, 16, 55)
+  infoBlock(doc, [
+    ['Statement', heading],
+    ['Generated', new Date().toISOString().slice(0, 10)],
+  ], 16, 48, { valueW: 140 })
 
   let y = 76
   doc.setFillColor(...NAVY)
