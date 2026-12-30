@@ -18,7 +18,7 @@ const NAV = [
   { key: 'workspace', to: '/workspace', label: 'Workspace & Tasks', icon: ListChecks },
   { key: 'chat', to: '/chat', label: 'Team Chat', icon: MessagesSquare },
   { key: 'finance', to: '/finance', label: 'Finance & Invoicing', icon: Wallet },
-  { key: 'cash', to: '/cash', label: 'Total Cash', icon: Banknote, parent: 'finance' },
+  { key: 'cash', to: '/cash', label: 'Cash Flow', icon: Banknote, parent: 'finance' },
   { key: 'receivables', to: '/receivables', label: 'Accounts Receivable', icon: Receipt, parent: 'finance' },
   { key: 'payables', to: '/payables', label: 'Accounts Payable', icon: WalletIcon, parent: 'finance' },
   { key: 'pnl', to: '/pnl', label: 'Project P&L', icon: PieChart, parent: 'finance' },
