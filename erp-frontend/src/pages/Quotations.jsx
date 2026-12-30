@@ -14,6 +14,7 @@ import {
   Field, TextInput, NumberInput, Select, ActionButton, FilterPill,
 } from '../components/ui'
 import { quotationPDF } from '../lib/pdf'
+import { printWithLook } from '../lib/printLook'
 import { dayCounter, appToday, formatDate } from '../lib/format'
 import {
   DP_PRESETS, ANCHORS, presetStages, matchPreset, stagesFor, resolveSchedule,
@@ -547,11 +548,11 @@ export default function Quotations() {
               </div>
               <div className="flex flex-wrap gap-2 w-full sm:w-auto justify-end">
                 <button
-                  onClick={() => quotationPDF(
+                  onClick={() => printWithLook(q.docLookId, () => quotationPDF(
                     q,
                     resolveTemplate(templates, q.template),
                     resolveSchedule(stagesFor(q), qValue(q), { signingDate: appToday(), eventDate: q.eventDate })
-                  )}
+                  ))}
                   className="btn-ghost text-xs py-1.5"
                 >
                   <Download size={13} /> {q.status === 'Accepted' ? t('MoU') : t('PDF')}

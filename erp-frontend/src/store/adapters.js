@@ -343,6 +343,8 @@ export function adaptQuotation(row, { clients, projectByQuotation }) {
       details: l.details || '',
       qtyLabel: l.qtyLabel || '',
     })),
+    // The document look frozen when it was sent; null for a draft (which follows the current look).
+    docLookId: row.docLookId ?? null,
     dpSchedule,
     // `stagesFor` prefers `dpSchedule` and falls back to this; `lib/pdf.js` reads it directly,
     // so it is derived from the first stage rather than left undefined.

@@ -155,8 +155,30 @@ function buildBrand(s, logo) {
   }
 }
 
+// Set only while one document is drawn from a frozen look (see `runWithLook`).
+let override = null
+
 export function getBrand() {
-  return brand
+  return override || brand
+}
+
+/**
+ * Draws one document with a *frozen* look (the one it was issued with) instead of the company's
+ * current one. `fn` must be synchronous, as every PDF generator is, so nothing else can print while
+ * the override is set. The current look is untouched afterwards.
+ */
+export async function runWithLook(settings, fn) {
+  const s = withDefaults(settings)
+  let logo = null
+  try {
+    logo = await prepareLogo(s.logoData, { filter: s.logoFilter, blend: s.logoBlend, accent: s.accentColor })
+  } catch { /* unreadable logo: text mark */ }
+  override = buildBrand(s, logo)
+  try {
+    return fn()
+  } finally {
+    override = null
+  }
 }
 
 /** Prepares `settings` (logo included) and makes it the look every PDF uses from now on. */

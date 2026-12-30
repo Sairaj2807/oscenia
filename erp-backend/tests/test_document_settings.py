@@ -122,3 +122,88 @@ async def test_quotation_lines_keep_details_and_quantity_text(
     assert lines[0]["details"] == "Ballroom\nSound and lights"
     assert lines[0]["qty_label"] == "2 days"
     assert lines[1]["details"] is None and lines[1]["qty_label"] is None
+
+
+# --- the look is frozen onto a document when it is issued ---------------------------------------
+
+
+async def _set_bank(client: AsyncClient, api: str, bank: str) -> None:
+    response = await client.patch(
+        f"{api}/document-settings", json={"bank_name": bank, "bank_account_no": "111"}
+    )
+    assert response.status_code == 200, response.text
+
+
+async def test_a_sent_quotation_keeps_the_look_it_was_sent_with(
+    client: AsyncClient, api: str
+) -> None:
+    from test_ar import _quote
+
+    await _set_bank(client, api, "BCA")
+    draft = await _quote(client, api)
+    assert draft["doc_look_id"] is None, "a draft still follows the current look"
+
+    sent = (await client.post(f"{api}/quotations/{draft['id']}/send")).json()
+    old = sent["doc_look_id"]
+    assert old is not None
+
+    # The company changes its bank afterwards.
+    await _set_bank(client, api, "Mandiri")
+
+    again = next(
+        q for q in (await client.get(f"{api}/quotations")).json() if q["id"] == draft["id"]
+    )
+    assert again["doc_look_id"] == old, "an issued quotation is not re-pointed"
+    frozen = (await client.get(f"{api}/document-settings/versions/{old}")).json()
+    assert frozen["bank_name"] == "BCA"
+    assert (await client.get(f"{api}/document-settings")).json()["bank_name"] == "Mandiri"
+
+    # A quotation sent after the change takes the new look.
+    other = await _quote(client, api, name="Meridian")
+    new = (await client.post(f"{api}/quotations/{other['id']}/send")).json()["doc_look_id"]
+    assert new != old
+    latest = (await client.get(f"{api}/document-settings/versions/{new}")).json()
+    assert latest["bank_name"] == "Mandiri"
+
+
+async def test_the_same_look_is_stored_once(client: AsyncClient, api: str) -> None:
+    from test_ar import _quote
+
+    await _set_bank(client, api, "BCA")
+    ids = set()
+    for name in ("Aurora Bank", "Meridian", "TechNusa"):
+        q = await _quote(client, api, name=name)
+        ids.add((await client.post(f"{api}/quotations/{q['id']}/send")).json()["doc_look_id"])
+    assert len(ids) == 1
+
+
+async def test_a_raised_invoice_keeps_the_look_it_was_raised_with(
+    client: AsyncClient, api: str
+) -> None:
+    from test_ar import _confirmed
+
+    await _set_bank(client, api, "BCA")
+    project = await _confirmed(client, api)
+    invoices = (
+        await client.get(f"{api}/invoices", params={"project_id": project["id"]})
+    ).json()
+    scheduled = next(i for i in invoices if i["status"] == "Scheduled")
+    assert scheduled["doc_look_id"] is None
+
+    issued = (await client.post(f"{api}/invoices/{scheduled['id']}/issue")).json()
+    old = issued["doc_look_id"]
+    assert old is not None
+
+    await _set_bank(client, api, "Mandiri")
+    refreshed = next(
+        i
+        for i in (await client.get(f"{api}/invoices", params={"project_id": project["id"]})).json()
+        if i["id"] == scheduled["id"]
+    )
+    assert refreshed["doc_look_id"] == old
+    frozen = (await client.get(f"{api}/document-settings/versions/{old}")).json()
+    assert frozen["bank_name"] == "BCA"
+
+
+async def test_an_unknown_look_version_is_not_found(client: AsyncClient, api: str) -> None:
+    assert (await client.get(f"{api}/document-settings/versions/999999")).status_code == 404

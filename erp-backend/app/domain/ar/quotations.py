@@ -29,6 +29,7 @@ from app.domain.ar.models import (
 )
 from app.domain.assets.models import ClientFeedback, IncentiveDisbursement
 from app.domain.ledger.numbering import next_document_no
+from app.domain.masters.document_look import stamp_version
 from app.domain.masters.models import User
 
 # ---------------------------------------------------------------------------
@@ -310,6 +311,8 @@ async def send(session: AsyncSession, quotation_id: uuid.UUID) -> Quotation:
     if quotation.status is not QuotationStatus.DRAFT:
         raise Conflict(f"{quotation.quotation_no} is {quotation.status.value}, not a draft.")
     quotation.status = QuotationStatus.SENT
+    # What the client receives is frozen: later changes to the document look do not touch it.
+    quotation.doc_look_id = await stamp_version(session)
     await session.flush()
     return quotation
 
@@ -332,6 +335,8 @@ async def accept(session: AsyncSession, quotation_id: uuid.UUID, *, on: date) ->
 
     quotation.status = QuotationStatus.ACCEPTED
     quotation.accepted_at = _as_datetime(on)
+    if quotation.doc_look_id is None:  # accepted without ever being sent
+        quotation.doc_look_id = await stamp_version(session)
     await session.flush()
     return quotation
 

@@ -220,7 +220,7 @@ export default function DocumentSettingsModal({ onClose }) {
   return (
     <Modal
       title="Document look"
-      subtitle={t('Logo, colours, payment details and signatures printed on invoices and quotations. Applies company-wide.')}
+      subtitle={t('Logo, colours, payment details and signatures printed on invoices and quotations. Applies to documents from now on: quotations already sent and invoices already raised keep the look they were issued with.')}
       size="2xl"
       onClose={onClose}
       footer={

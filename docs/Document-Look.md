@@ -17,6 +17,18 @@ One company-wide setting that changes how invoices and quotations print. Opened 
 Each line has an optional multi-line description and a free-text quantity ("2 days"). Both are display only: the line
 amount stays the total, nothing is multiplied.
 
+## Issued documents keep their look (added 30 Dec 2026)
+Changing the Document look affects documents **from then on**. A quotation is frozen when it is **sent** (or accepted
+without being sent) and an invoice when it is **raised** (issued); a draft quotation and a scheduled invoice still
+follow the current look. Each frozen look is stored once in `document_look_versions` (identical looks share a row) and
+the document points at it with `doc_look_id`. The PDF buttons on Quotations, Finance and Receivables draw the document
+from that frozen copy (`src/lib/printLook.js`). `GET /document-settings/versions/{id}` reads one. The migration freezes
+everything already sent or raised at the look in force on the day of the release.
+
+## Client signature block (30 Dec 2026)
+Quotations, drafts and sent ones included, always print the client's block next to Oscenia's saved signatories, with
+lines to write **Name**, **Title** and **Date**. Its heading is the template's "client signature line" text.
+
 ## Technical notes
 - Table `document_settings` (single row, id 1) and `quotation_lines.details` / `.qty_label`; migration `z4c7e9a1b263`.
 - API: `GET /document-settings` (any login), `PATCH /document-settings` (action `edit_document_settings`). Pictures are

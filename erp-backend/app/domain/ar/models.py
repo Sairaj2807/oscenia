@@ -256,6 +256,11 @@ class Quotation(Base):
         PgUUID(as_uuid=True), ForeignKey("users.id")
     )
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    #: The document look frozen when this was sent (masters/document_look.py). NULL for a draft,
+    #: which still follows the company's current look.
+    doc_look_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("document_look_versions.id"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     lines: Mapped[list[QuotationLine]] = relationship(
@@ -453,6 +458,11 @@ class Invoice(Base):
     #: When the receivable was actually raised — the "Main Date" in the client's wording.
     issued_at: Mapped[date | None] = mapped_column(Date, nullable=True)
     last_paid_at: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+    #: The document look frozen when the invoice was raised; NULL while Scheduled.
+    doc_look_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("document_look_versions.id"), nullable=True
+    )
 
     #: The entry that raised the receivable. NULL while Scheduled — a scheduled stage has
     #: posted nothing, which is precisely why it is excluded from AR.
