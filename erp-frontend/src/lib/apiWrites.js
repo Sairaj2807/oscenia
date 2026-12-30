@@ -40,6 +40,20 @@ export function projectPatchBody(patch) {
   return out
 }
 
+/** The "Add project" form → `POST /projects` (a project with no quotation behind it). */
+export function projectCreateBody(d) {
+  const num = (v) => String(Math.max(0, Math.round((Number(v) || 0) * 100) / 100))
+  const out = {
+    name: String(d.name || '').trim(),
+    clientId: d.clientUuid,
+    division: String(d.division || 'Sales').trim(),
+    contractValue: num(d.contractValue),
+    estimatedCost: num(d.estimatedCost),
+  }
+  if (d.eventDate) out.eventDate = d.eventDate
+  return out
+}
+
 /** The crew form's changes → `PATCH /crew/{id}` (or the body of `POST /crew`); only the fields given. */
 export function crewBody(patch) {
   const out = {}

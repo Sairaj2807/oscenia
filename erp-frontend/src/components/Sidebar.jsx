@@ -94,7 +94,7 @@ export default function Sidebar({ open, onClose }) {
         <div className="flex items-center justify-between px-6 h-16 border-b border-white/10">
           <div>
             <div className="brand-mark text-base leading-none">OSCENIA</div>
-            <div className="text-[9px] tracking-[0.3em] text-white/40 mt-1">{t('ERP · OPERATIONS')}</div>
+            <div className="text-[9px] tracking-[0.3em] text-white/40 mt-1">{t('OSCENIA WORKSPACE')}</div>
           </div>
           <button onClick={onClose} className="lg:hidden text-white/60 hover:text-white">
             <X size={20} />

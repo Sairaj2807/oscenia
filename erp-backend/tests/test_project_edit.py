@@ -135,3 +135,58 @@ async def test_only_the_ceo_and_pm_may_edit_a_project(
     pm = await client_for(Role.PM)
     ok = await pm.patch(f"{api}/projects/{project['id']}", json={"name": "By the PM"})
     assert ok.status_code == 200
+
+
+async def test_a_project_can_be_added_by_hand(
+    client: AsyncClient, api: str, db: AsyncSession
+) -> None:
+    existing = await _confirmed(client, api)
+    r = await client.post(
+        f"{api}/projects",
+        json={
+            "name": "  Walk-in   gala ", "client_id": existing["client_id"],
+            "division": "Design", "event_date": "2027-03-01", "contract_value": "1500000",
+        },
+    )
+    assert r.status_code == 201, r.text
+    p = r.json()
+    assert p["name"] == "Walk-in gala" and p["stage"] == "DP Paid"
+    assert p["quotation_id"] is None and p["contract_value"] == "1500000.00"
+    assert p["project_no"] != existing["project_no"]
+
+    rows = (await client.get(f"{api}/projects")).json()
+    assert p["id"] in {x["id"] for x in rows}
+    assert (await client.get(f"{api}/invoices", params={"project_id": p["id"]})).json() == []
+
+    audit = (
+        (await db.execute(select(AuditEvent).where(AuditEvent.action == "project.create")))
+        .scalars()
+        .all()
+    )
+    assert audit
+
+
+async def test_adding_a_project_needs_a_real_client_and_a_name(
+    client: AsyncClient, client_for: Any, api: str
+) -> None:
+    existing = await _confirmed(client, api)
+    ghost = await client.post(
+        f"{api}/projects",
+        json={"name": "X", "client_id": "00000000-0000-0000-0000-000000000000"},
+    )
+    assert ghost.status_code == 404
+    blank = await client.post(
+        f"{api}/projects", json={"name": "   ", "client_id": existing["client_id"]}
+    )
+    assert blank.status_code in (400, 422)
+    for role in (Role.SALES, Role.FINANCE, Role.EXPERIENCE):
+        who = await client_for(role)
+        r = await who.post(
+            f"{api}/projects", json={"name": "No", "client_id": existing["client_id"]}
+        )
+        assert r.status_code == 403, role
+    pm = await client_for(Role.PM)
+    ok = await pm.post(
+        f"{api}/projects", json={"name": "By the PM", "client_id": existing["client_id"]}
+    )
+    assert ok.status_code == 201

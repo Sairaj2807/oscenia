@@ -52,7 +52,7 @@ import {
 } from '../lib/postings.js'
 import { adjustBody, confirmDpBody, paymentBody, payDpBody, settleBody } from '../lib/apiPostings.js'
 import {
-  accountCreateBody, accountPatchBody, assetBody, assetPatchBody, deliveryBody, poBody, procurementBody, quotationBody, returnBody, vendorBody, vendorPatchBody, projectPatchBody, crewBody,
+  accountCreateBody, accountPatchBody, assetBody, assetPatchBody, deliveryBody, poBody, procurementBody, quotationBody, returnBody, vendorBody, vendorPatchBody, projectPatchBody, projectCreateBody, crewBody,
 } from '../lib/apiWrites.js'
 
 // The fields of an edited posting (round 4's pop-up) that feed a planner. `lines` is checked
@@ -1960,6 +1960,18 @@ export const useStore = create((set, get) => ({
       call: () => api.put(`/purchase-orders/${po.uuid}/delivery`, { status }),
       refresh: ['purchaseOrders'],
       toast: { title: `Delivery: ${status}`, body: poId, kind: 'po' },
+    })
+  },
+
+  // Add a project by hand (CEO, PM): one with no quotation or down payment behind it. Live only.
+  addProject: async (draft) => {
+    if (!get().hydrated) return get()._notSaved('Adding a project')
+    if (!draft.clientUuid) return get()._notSaved('A project without a client')
+    return get().mutate({
+      label: 'project:add',
+      call: () => api.post('/projects', projectCreateBody(draft)),
+      refresh: ['projects'],
+      toast: { title: 'Project added', body: draft.name, kind: 'project' },
     })
   },
 

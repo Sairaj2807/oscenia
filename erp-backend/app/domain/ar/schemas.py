@@ -345,6 +345,18 @@ class ProjectPatch(BaseModel):
     event_date: date | None = None
 
 
+class ProjectCreate(BaseModel):
+    """A project added by hand, with no quotation behind it (work that never went through the
+    quote → down-payment path). It starts at the first stage and has no invoices."""
+
+    name: str = Field(min_length=1, max_length=200)
+    client_id: uuid.UUID
+    division: str = Field(default="Sales", min_length=1, max_length=64)
+    event_date: date | None = None
+    contract_value: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
+    estimated_cost: Decimal = Field(default=Decimal("0"), ge=0, max_digits=18, decimal_places=2)
+
+
 class ProjectEditOut(Schema):
     project: ProjectOut
     #: What a changed event date carried with it (see ``ar/project_edit.py``).

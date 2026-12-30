@@ -370,6 +370,7 @@ export const dict = {
     'Save': 'Simpan',
 
     'ERP · OPERATIONS': 'ERP · OPERASIONAL',
+    'OSCENIA WORKSPACE': 'RUANG KERJA OSCENIA',
     'Every record hangs off a': 'Setiap catatan terhubung ke sebuah',
     'A status change in one module triggers the next automatically.':
       'Perubahan status di satu modul otomatis memicu modul berikutnya.',
