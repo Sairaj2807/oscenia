@@ -3,6 +3,13 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## 30 Dec 2026 (23:40 IST): Cash Flow report with filters (ERP only)
+- The Total Cash page is now a Cash Flow report: period presets and dates, account / direction / project / search
+  filters, opening-in-out-net-closing tiles, a month table, where cash came from and went, CSV export; sidebar entry
+  renamed "Cash Flow". `erp-frontend/src/pages/Cash.jsx`. Code `1a042be` on `main`. Live release `20261230-233950`
+  (ERP bundle `index-CZrgA_CD.js`); rollback target `20261230-233254`. No backend or database change (Alembic stays
+  `b6e9a1c3d485`). Smoke test 11/11; `fyers_v2` untouched.
+
 ## 30 Dec 2026 (23:33 IST): Issued documents keep their look, chat for the CEO, add project by hand, "Oscenia Workspace"
 Code `7ca108a` on `main`. Backup `/srv/oscenia/backups/before-look-versions-chat-projects-20261230-233201.sql.gz`.
 Alembic head `b6e9a1c3d485`. Live release `20261230-233254` (ERP bundle `index-EP5812b9.js`); rollback target
