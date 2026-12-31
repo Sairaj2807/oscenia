@@ -25,6 +25,11 @@ the document points at it with `doc_look_id`. The PDF buttons on Quotations, Fin
 from that frozen copy (`src/lib/printLook.js`). `GET /document-settings/versions/{id}` reads one. The migration freezes
 everything already sent or raised at the look in force on the day of the release.
 
+## Sender and billing addresses (31 Dec 2026)
+Under Document look, **Company (sender)** holds the company name and address (street, city, NPWP), printed as FROM on
+every quotation and invoice. The client's billing address is kept on the client (CRM > Add client, Client 360 >
+Billing Address, or the quotation form) and printed as BILL TO. Nothing is printed until an address is filled in.
+
 ## Client signature block (30 Dec 2026)
 Quotations, drafts and sent ones included, always print the client's block next to Oscenia's saved signatories, with
 lines to write **Name**, **Title** and **Date**. Its heading is the template's "client signature line" text.

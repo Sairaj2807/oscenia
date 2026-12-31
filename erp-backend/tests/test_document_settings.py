@@ -207,3 +207,36 @@ async def test_a_raised_invoice_keeps_the_look_it_was_raised_with(
 
 async def test_an_unknown_look_version_is_not_found(client: AsyncClient, api: str) -> None:
     assert (await client.get(f"{api}/document-settings/versions/999999")).status_code == 404
+
+async def test_the_company_address_is_part_of_the_frozen_look(
+    client: AsyncClient, api: str
+) -> None:
+    from test_ar import _quote
+
+    r = await client.patch(
+        f"{api}/document-settings",
+        json={"company_name": "PT Oscenia Kreasi Prima", "company_address": "Jl. Taman Keongmas 1"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["company_address"] == "Jl. Taman Keongmas 1"
+
+    draft = await _quote(client, api)
+    sent = (await client.post(f"{api}/quotations/{draft['id']}/send")).json()
+    await client.patch(f"{api}/document-settings", json={"company_address": "Jl. Baru 9"})
+    frozen = (await client.get(f"{api}/document-settings/versions/{sent['doc_look_id']}")).json()
+    assert frozen["company_address"] == "Jl. Taman Keongmas 1"
+    assert (await client.get(f"{api}/document-settings")).json()["company_address"] == "Jl. Baru 9"
+
+
+async def test_a_client_keeps_a_billing_address(client: AsyncClient, api: str) -> None:
+    made = await client.post(
+        f"{api}/clients", json={"name": "AIMS", "address": "Jl. Sudirman 5, Jakarta"}
+    )
+    assert made.status_code == 201, made.text
+    assert made.json()["address"] == "Jl. Sudirman 5, Jakarta"
+    fixed = await client.patch(
+        f"{api}/clients/{made.json()['id']}", json={"address": "Jl. Thamrin 1, Jakarta"}
+    )
+    assert fixed.json()["address"] == "Jl. Thamrin 1, Jakarta"
+    listed = {c["id"]: c for c in (await client.get(f"{api}/clients")).json()}
+    assert listed[made.json()["id"]]["address"] == "Jl. Thamrin 1, Jakarta"

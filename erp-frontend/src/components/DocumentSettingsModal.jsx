@@ -190,7 +190,7 @@ export default function DocumentSettingsModal({ onClose }) {
     setError('')
     try {
       await applyDocumentSettings(draft)
-      const doc = buildInvoiceDoc(SAMPLE_INVOICE, 'Sample event', 'Sample client')
+      const doc = buildInvoiceDoc(SAMPLE_INVOICE, 'Sample event', 'Sample client', 'Jl. Contoh No. 1, Jakarta 12345')
       setPreviewUrl(URL.createObjectURL(doc.output('blob')))
     } catch (e) {
       setError(e.message || t('The preview could not be drawn.'))
@@ -295,6 +295,17 @@ export default function DocumentSettingsModal({ onClose }) {
         {draft.letterheadData && (
           <Slider label={t('Letterhead strength')} value={draft.letterheadOpacity} min={3} max={100} unit="%" onChange={(v) => set({ letterheadOpacity: v })} />
         )}
+      </Section>
+
+      <Section title={t('Company (sender)')} hint={t('Printed as FROM on every quotation and invoice. Each client’s own address is kept on the client (CRM).')}>
+        <div className="grid gap-3">
+          <Field label="Company name"><TextInput value={draft.companyName} maxLength={160} onChange={(e) => set({ companyName: e.target.value })} /></Field>
+          <Field label="Company address / Tax ID / notes">
+            <textarea value={draft.companyAddress} maxLength={1000} rows={3} onChange={(e) => set({ companyAddress: e.target.value })}
+              placeholder={t('Street, city, postal code · NPWP')}
+              className="w-full rounded-lg border border-white/10 bg-navy-900 p-2.5 text-sm text-white/85 focus:border-gold/50 outline-none resize-y" />
+          </Field>
+        </div>
       </Section>
 
       <Section title={t('Payment information')} hint={t('Printed in a box on invoices when at least one field is filled in.')}>

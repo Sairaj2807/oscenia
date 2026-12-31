@@ -14,6 +14,7 @@ import {
   Field, TextInput, NumberInput, Select, ActionButton, FilterPill,
 } from '../components/ui'
 import { quotationPDF } from '../lib/pdf'
+import { addressOf } from '../lib/clientAddress'
 import { printWithLook } from '../lib/printLook'
 import { dayCounter, appToday, formatDate } from '../lib/format'
 import {
@@ -241,6 +242,9 @@ function QuoteModal({ onClose, quote }) {
   // The client is picked from the saved list (never typed), so the quotation always carries the
   // client's server key. A quotation being edited keeps its client: the API cannot move it.
   const pickedClient = clients.find((c) => c.name === client)
+  // The billing address lives on the client record: shown here so it can be entered (or fixed) while
+  // raising the quotation, and saved back to the client.
+  const [address, setAddress] = useState(pickedClient?.address ?? '')
   const [eventType, setEventType] = useState(quote?.eventType ?? '')
   const [eventDate, setEventDate] = useState(quote?.eventDate ?? '2026-12-01')
   // A quotation carries phased stages now. stagesFor() reads an old quote's
@@ -274,6 +278,9 @@ function QuoteModal({ onClose, quote }) {
 
   const submit = () => {
     if (!client || !eventType || scheduleError) return
+    if (pickedClient && address.trim() !== (pickedClient.address || '').trim()) {
+      useStore.getState().updateClient(pickedClient.id, { address: address.trim() })
+    }
     const payload = {
       client, clientId: pickedClient?.uuid, eventType, eventDate, template,
       dpSchedule: stages,
@@ -314,7 +321,7 @@ function QuoteModal({ onClose, quote }) {
           label="Client"
           hint={!clients.length ? t('No clients yet. Add the client under CRM first, then raise the quotation.') : undefined}
         >
-          <Select value={client} disabled={editing} onChange={(e) => setClient(e.target.value)}>
+          <Select value={client} disabled={editing} onChange={(e) => { setClient(e.target.value); setAddress(addressOf(clients, e.target.value)) }}>
             <option value="">{t('Pick a client')}</option>
             {/* A quotation whose client is no longer in the list still shows it. */}
             {client && !pickedClient && <option value={client}>{client}</option>}
@@ -323,6 +330,19 @@ function QuoteModal({ onClose, quote }) {
             ))}
           </Select>
         </Field>
+        <div className="sm:col-span-2">
+          <Field label="Client billing address" hint={t('Printed as BILL TO on this quotation and on its invoices. Saved on the client.')}>
+            <textarea
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              rows={3}
+              maxLength={1000}
+              disabled={!pickedClient}
+              placeholder={t('Street, city, postal code · Tax ID (optional)')}
+              className="w-full rounded-lg border border-white/10 bg-navy-900 p-2.5 text-sm text-white/85 focus:border-gold/50 outline-none resize-y disabled:opacity-50"
+            />
+          </Field>
+        </div>
         <Field label="Event Type">
           <TextInput value={eventType} onChange={(e) => setEventType(e.target.value)} placeholder="e.g. Product Launch" />
         </Field>
@@ -551,7 +571,8 @@ export default function Quotations() {
                   onClick={() => printWithLook(q.docLookId, () => quotationPDF(
                     q,
                     resolveTemplate(templates, q.template),
-                    resolveSchedule(stagesFor(q), qValue(q), { signingDate: appToday(), eventDate: q.eventDate })
+                    resolveSchedule(stagesFor(q), qValue(q), { signingDate: appToday(), eventDate: q.eventDate }),
+                    addressOf(useStore.getState().clients, q.client)
                   ))}
                   className="btn-ghost text-xs py-1.5"
                 >

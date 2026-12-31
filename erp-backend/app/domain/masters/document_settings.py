@@ -20,7 +20,7 @@ from app.core.deps import CurrentUser, require_action
 from app.core.errors import NotFound
 from app.core.schemas import Schema
 from app.db.session import SessionDep
-from app.domain.masters.document_look import DEFAULT_LOOK
+from app.domain.masters.document_look import DEFAULT_LOOK, look_of
 from app.domain.masters.models import DocumentLookVersion, DocumentSettings, User
 
 router = APIRouter(prefix="/document-settings", tags=["document settings"])
@@ -95,6 +95,8 @@ class DocumentSettingsOut(Schema):
     paper_color: str
     letterhead_data: str | None
     letterhead_opacity: int
+    company_name: str
+    company_address: str
     bank_name: str
     bank_account_name: str
     bank_account_no: str
@@ -122,6 +124,8 @@ class DocumentSettingsUpdate(BaseModel):
     paper_color: str | None = None
     letterhead_data: str | None = None
     letterhead_opacity: int | None = Field(default=None, ge=3, le=100)
+    company_name: str | None = Field(default=None, max_length=160)
+    company_address: str | None = Field(default=None, max_length=1000)
     bank_name: str | None = Field(default=None, max_length=120)
     bank_account_name: str | None = Field(default=None, max_length=160)
     bank_account_no: str | None = Field(default=None, max_length=64)
@@ -168,6 +172,8 @@ async def get_document_settings(session: AsyncSession) -> DocumentSettings:
             accent_color="#C6A15B",
             paper_color="#FFFFFF",
             letterhead_opacity=15,
+            company_name="PT Oscenia Kreasi Prima",
+            company_address="",
             bank_name="",
             bank_account_name="",
             bank_account_no="",
@@ -196,7 +202,9 @@ async def read_document_look_version(
     version = await session.get(DocumentLookVersion, version_id)
     if version is None:
         raise NotFound("That document look does not exist.")
-    return DocumentSettingsOut.model_validate({**DEFAULT_LOOK, **version.data})
+    # A setting added after this look was frozen is not in it: take today's value for that one only.
+    current = look_of(await session.get(DocumentSettings, 1))
+    return DocumentSettingsOut.model_validate({**DEFAULT_LOOK, **current, **version.data})
 
 
 @router.patch("", response_model=DocumentSettingsOut)

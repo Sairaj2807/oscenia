@@ -20,6 +20,8 @@ export const DEFAULT_DOC_SETTINGS = {
   paperColor: '#FFFFFF',
   letterheadData: null,
   letterheadOpacity: 15,
+  companyName: 'PT Oscenia Kreasi Prima',
+  companyAddress: '',
   bankName: '',
   bankAccountName: '',
   bankAccountNo: '',
@@ -142,6 +144,7 @@ function buildBrand(s, logo) {
     letterhead: s.letterheadData || null,
     letterheadFormat: imageFormat(s.letterheadData),
     letterheadOpacity: s.letterheadOpacity / 100,
+    company: { name: s.companyName || '', address: s.companyAddress || '' },
     bank: { name: s.bankName, accountName: s.bankAccountName, accountNo: s.bankAccountNo },
     hasBank: Boolean(s.bankName || s.bankAccountName || s.bankAccountNo),
     contacts: [

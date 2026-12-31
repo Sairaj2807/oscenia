@@ -278,6 +278,12 @@ class DocumentSettings(Base):
     #: Percent, 3 to 100.
     letterhead_opacity: Mapped[int] = mapped_column(Integer, default=15, server_default="15")
 
+    # --- the sender (printed as FROM on every document) ---
+    company_name: Mapped[str] = mapped_column(
+        String(160), default="PT Oscenia Kreasi Prima", server_default="PT Oscenia Kreasi Prima"
+    )
+    company_address: Mapped[str] = mapped_column(Text, default="", server_default="")
+
     # --- bank box (printed on invoices) ---
     bank_name: Mapped[str] = mapped_column(String(120), default="", server_default="")
     bank_account_name: Mapped[str] = mapped_column(String(160), default="", server_default="")

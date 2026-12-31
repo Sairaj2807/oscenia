@@ -113,6 +113,8 @@ class Client(Base):
     contact: Mapped[str | None] = mapped_column(String(120), nullable=True)
     email: Mapped[str | None] = mapped_column(String(200), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    #: The billing address printed as BILL TO on quotations and invoices.
+    address: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     #: Free text, as in the prototype: '28 Jul', '01 Mar 2019', '—'. Converting these to
     #: real dates is a data-cleanup exercise parked as Q10 in the open questions — the

@@ -18,6 +18,7 @@ import { useReport, useCrossCheck } from '../store/useReport'
 import { adaptAgeing } from '../store/reportAdapters'
 import { daysUntil, formatDate, appToday } from '../lib/format'
 import { invoicePDF } from '../lib/pdf'
+import { addressOf } from '../lib/clientAddress'
 import { printWithLook } from '../lib/printLook'
 import { useT } from '../i18n'
 
@@ -327,7 +328,7 @@ export default function Receivables() {
               <td className="td text-right">
                 <div className="flex items-center justify-end gap-2">
                   <button
-                    onClick={() => printWithLook(r.docLookId, () => invoicePDF(r, r.projectName, r.client))}
+                    onClick={() => printWithLook(r.docLookId, () => invoicePDF(r, r.projectName, r.client, addressOf(useStore.getState().clients, r.client)))}
                     className="inline-flex items-center gap-1 text-xs text-white/40 hover:text-gold-light"
                   >
                     <Download size={13} /> PDF

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft, Cake, Phone, Mail, Gem, CalendarHeart, History, CalendarCheck,
-  Truck, Star, MessageCircle, Plus, Pencil, Trash2, Paperclip, Check, X,
+  Truck, Star, MessageCircle, Plus, Pencil, Trash2, Paperclip, Check, X, MapPin,
 } from 'lucide-react'
 import { useStore } from '../store/useStore'
 import { openStoredFile } from '../lib/files'
@@ -84,6 +84,32 @@ function Field({ icon: Icon, label, value }) {
         <div className="text-sm text-white/85">{value}</div>
       </div>
     </div>
+  )
+}
+
+// The billing address printed as BILL TO on this client's quotations and invoices.
+function EditAddressModal({ client, onClose }) {
+  const updateClient = useStore((s) => s.updateClient)
+  const t = useT()
+  const [address, setAddress] = useState(client.address || '')
+  return (
+    <Modal
+      title="Billing address"
+      subtitle={client.name}
+      onClose={onClose}
+      footer={
+        <>
+          <button onClick={onClose} className="btn-ghost">{t('Cancel')}</button>
+          <button onClick={() => { updateClient(client.id, { address: address.trim() }); onClose() }} className="btn-gold">{t('Save address')}</button>
+        </>
+      }
+    >
+      <FormField label="Address" hint={t('Printed as BILL TO on quotations and invoices.')}>
+        <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={4} maxLength={1000} autoFocus
+          placeholder={t('Street, city, postal code · Tax ID (optional)')}
+          className="w-full rounded-lg border border-white/10 bg-navy-900 p-2.5 text-sm text-white/85 focus:border-gold/50 outline-none resize-y" />
+      </FormField>
+    </Modal>
   )
 }
 
@@ -230,6 +256,7 @@ export default function ClientDetail() {
   // Interactions come from the store now so newly logged notes appear here.
   const interactions = useStore((s) => s.interactions[id]) || []
   const [logging, setLogging] = useState(false)
+  const [editingAddress, setEditingAddress] = useState(false)
 
   // Notes come from the API on demand -- the endpoint is scoped to one client.
   const loadInteractions = useStore((s) => s.loadInteractions)
@@ -304,6 +331,19 @@ export default function ClientDetail() {
           <Field icon={Phone} label="Contact Person" value={client.contact} />
           <Field icon={Mail} label="Email" value={client.email} />
           <Field icon={Phone} label="Phone" value={client.phone} />
+          <div className="flex items-start gap-2.5 sm:col-span-2">
+            <MapPin size={15} className="text-gold/70 mt-0.5 shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-white/35">
+                Billing Address{' '}
+                <ActionButton action="edit_client" role={role} onClick={() => setEditingAddress(true)} title="Edit billing address"
+                  className="ml-1 inline-flex items-center text-gold/70 hover:text-gold-light align-middle">
+                  <Pencil size={11} />
+                </ActionButton>
+              </div>
+              <div className="text-sm text-white/85 whitespace-pre-line">{client.address || <span className="text-white/35">Not set — add it so it prints on quotations and invoices.</span>}</div>
+            </div>
+          </div>
           <Field icon={Cake} label="Birthday" value={client.birthday} />
           <Field icon={CalendarHeart} label="Company Anniversary" value={client.anniversary} />
           <Field icon={Gem} label="Personal Brand" value={client.personalBrand} />
@@ -404,6 +444,7 @@ export default function ClientDetail() {
         </div>
       </Card>
 
+      {editingAddress && <EditAddressModal client={client} onClose={() => setEditingAddress(false)} />}
       {logging && (
         <LogInteractionModal clientId={id} clientName={client.name} onClose={() => setLogging(false)} />
       )}

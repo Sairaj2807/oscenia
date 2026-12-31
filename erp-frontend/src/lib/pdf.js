@@ -154,6 +154,34 @@ function infoBlock(doc, rows, x, y, { labelW = 28, valueW = 100, step = 7, size 
   })
 }
 
+// FROM (the company, with its address) and BILL TO (the client, with theirs), side by side under the facts
+// block. Nothing is drawn until at least one address is on file, so documents without addresses keep the
+// layout they always had. Returns the y where the next section may start.
+function partiesBlock(doc, y, billName, billAddress) {
+  const co = getBrand().company
+  const from = String(co.address || '').trim()
+  const to = String(billAddress || '').trim()
+  if (!from && !to) return y
+  const draw = (x, w, label, name, address) => {
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(7.5)
+    doc.setTextColor(...GOLD)
+    doc.text(label, x, y)
+    doc.setTextColor(40, 40, 40)
+    doc.setFontSize(9.5)
+    doc.text(doc.splitTextToSize(String(name || '-'), w)[0], x, y + 5)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(8.5)
+    doc.setTextColor(...GREY)
+    const lines = doc.splitTextToSize(address || '', w).slice(0, 5)
+    lines.forEach((ln, i) => doc.text(ln, x, y + 9.5 + i * 4.1))
+    return y + 9.5 + Math.max(0, lines.length - 1) * 4.1
+  }
+  const a = draw(16, 84, 'FROM', co.name, from)
+  const b = draw(110, 84, 'BILL TO', billName, to)
+  return Math.max(a, b) + 8
+}
+
 // Lightens a colour toward white (0 = unchanged, 1 = white).
 function tint(rgb, amount) {
   return rgb.map((c) => Math.round(c + (255 - c) * amount))
@@ -395,12 +423,12 @@ export function journalVoucherPDF(entry, {
   doc.save(`${(entry.voucherNo || entry.id).replace(/[^A-Za-z0-9]+/g, '_')}.pdf`)
 }
 
-export function invoicePDF(inv, projectName, clientName) {
-  buildInvoiceDoc(inv, projectName, clientName).save(`${inv.id}_${inv.project}.pdf`)
+export function invoicePDF(inv, projectName, clientName, clientAddress) {
+  buildInvoiceDoc(inv, projectName, clientName, clientAddress).save(`${inv.id}_${inv.project}.pdf`)
 }
 
 /** The invoice as a jsPDF document, not yet saved: the settings screen previews it with this. */
-export function buildInvoiceDoc(inv, projectName, clientName) {
+export function buildInvoiceDoc(inv, projectName, clientName, clientAddress) {
   const doc = new jsPDF()
   header(doc, 'INVOICE')
 
@@ -421,8 +449,9 @@ export function buildInvoiceDoc(inv, projectName, clientName) {
   doc.text(inv.status.toUpperCase(), 172, 53, { align: 'center' })
   doc.setFont('helvetica', 'normal')
 
-  // Line table
-  let y = 96
+  // Line table (pushed down when the FROM / BILL TO addresses are printed)
+  const parties = partiesBlock(doc, 84, clientName || inv.project, clientAddress)
+  let y = parties > 84 ? Math.max(96, parties + 6) : 96
   doc.setFillColor(...NAVY)
   doc.setTextColor(255, 255, 255)
   doc.rect(16, y - 6, 178, 9, 'F')
@@ -455,7 +484,7 @@ export function buildInvoiceDoc(inv, projectName, clientName) {
 
 // `template` is passed in rather than looked up: templates are user-managed
 // store state now, and a PDF generator has no business reading the store.
-export function quotationPDF(q, template, schedule) {
+export function quotationPDF(q, template, schedule, clientAddress) {
   const doc = new jsPDF()
   const accepted = q.status === 'Accepted'
   // Template drives the document heading, the clause set and the signature
@@ -482,7 +511,8 @@ export function quotationPDF(q, template, schedule) {
   doc.text(q.status.toUpperCase(), 170, 53, { align: 'center' })
   doc.setFont('helvetica', 'normal')
 
-  let y = 96
+  const parties = partiesBlock(doc, 84, q.client, clientAddress)
+  let y = parties > 84 ? Math.max(96, parties + 6) : 96
   doc.setFillColor(...NAVY)
   doc.setTextColor(255, 255, 255)
   doc.rect(16, y - 6, 178, 9, 'F')

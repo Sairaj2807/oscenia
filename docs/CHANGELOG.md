@@ -3,6 +3,17 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
+## Not deployed yet (31 Dec 2026): sender and billing addresses on quotations and invoices
+Client request: every quotation and invoice must show the company address and the client's billing address, but
+there was nowhere to enter them.
+- Alembic c7f0b2d4e596: document_settings.company_name / company_address (printed as FROM, part of the frozen
+  document look) and clients.address (printed as BILL TO). Backup first.
+- ERP: Document look has a **Company (sender)** section; the client's billing address is entered on the quotation
+  form, in CRM (Add client) and on Client 360 (pencil next to Billing Address). Quotation and invoice PDFs print a
+  FROM / BILL TO block under the facts when at least one address is filled in. The client address is read from the
+  client record at print time (editing it changes later prints). Looks frozen before this release take today's
+  company address, because they have none of their own.
+
 ## 30 Dec 2026 (23:40 IST): Cash Flow report with filters (ERP only)
 - The Total Cash page is now a Cash Flow report: period presets and dates, account / direction / project / search
   filters, opening-in-out-net-closing tiles, a month table, where cash came from and went, CSV export; sidebar entry

@@ -20,7 +20,7 @@ import { useT } from '../i18n'
 function AddClientModal({ onClose }) {
   const addClient = useStore((s) => s.addClient)
   const t = useT()
-  const [form, setForm] = useState({ name: '', contact: '', email: '', phone: '', birthday: '' })
+  const [form, setForm] = useState({ name: '', contact: '', email: '', phone: '', address: '', birthday: '' })
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   return (
@@ -56,6 +56,12 @@ function AddClientModal({ onClose }) {
         <Field label="Birthday" hint={t('e.g. 14 Mar')}>
           <TextInput value={form.birthday} onChange={set('birthday')} />
         </Field>
+        <div className="sm:col-span-2">
+          <Field label="Billing address" hint={t('Printed as BILL TO on quotations and invoices.')}>
+            <textarea value={form.address} onChange={set('address')} rows={3} maxLength={1000}
+              className="w-full rounded-lg border border-white/10 bg-navy-900 p-2.5 text-sm text-white/85 focus:border-gold/50 outline-none resize-y" />
+          </Field>
+        </div>
       </div>
     </Modal>
   )

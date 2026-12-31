@@ -30,6 +30,7 @@ class ClientOut(Schema):
     contact: str | None
     email: str | None
     phone: str | None
+    address: str | None = None
     birthday: str | None
     anniversary: str | None
     personal_brand: str | None
@@ -42,6 +43,7 @@ class ClientCreate(BaseModel):
     contact: str | None = None
     email: str | None = None
     phone: str | None = None
+    address: str | None = Field(default=None, max_length=1000)
     birthday: str | None = None
     anniversary: str | None = None
     personal_brand: str | None = None
@@ -100,6 +102,7 @@ class ClientUpdate(BaseModel):
     contact: str | None = None
     email: str | None = None
     phone: str | None = None
+    address: str | None = Field(default=None, max_length=1000)
     birthday: str | None = None
     anniversary: str | None = None
     personal_brand: str | None = None
