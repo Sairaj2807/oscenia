@@ -3,7 +3,10 @@
 One entry per change that reached https://osceniaevents.com. Newest first. Add an entry whenever you deploy.
 Backups are in `/srv/oscenia/backups/` on the server; `Alembic` is the database head after the deploy.
 
-## Not deployed yet (31 Dec 2026): sender and billing addresses on quotations and invoices
+## 31 Dec 2026 (21:23 IST): Sender and billing addresses on quotations and invoices
+Code `6617b81` on `main`. Backup `/srv/oscenia/backups/before-addresses-20261231-212236.sql.gz`. Alembic head
+`c7f0b2d4e596`. Live release `20261231-212259` (ERP bundle `index-CqvWAdiT.js`); rollback target `20261230-233950`.
+Smoke test 11/11; `fyers_v2` untouched.
 Client request: every quotation and invoice must show the company address and the client's billing address, but
 there was nowhere to enter them.
 - Alembic c7f0b2d4e596: document_settings.company_name / company_address (printed as FROM, part of the frozen
